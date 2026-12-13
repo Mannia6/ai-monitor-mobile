@@ -1,5 +1,5 @@
 "use strict";
-// Nezávislá čtečka limitů – STEJNÁ METODIKA jako AI MONITOR V1.2 `server/limits.js` (MIT, Ax-For):
+// Nezávislá čtečka limitů – STEJNÁ METODIKA jako `server/limits.js` doprovodné desktopové verze (fork Session Observer, MIT):
 // Codex: ocas (256 KiB) nejnovějších ≤200 JSONL souborů za posledních 8 dní, záznamy `rate_limits`
 // (limit_id prázdné/„codex“), okna 300 min (5 h) a 10080 min (týden), nejnovější záznam určuje okno,
 // v rámci stejného `resets_at` (±600 s) se bere nejvyšší využití. Claude: soubor limits.json z obalu statusLine.

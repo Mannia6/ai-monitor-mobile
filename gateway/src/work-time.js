@@ -1,6 +1,7 @@
 "use strict";
 // Pracovní čas z hotových segmentů /api/work-report.
-// ODVOZENO beze změny logiky z AI MONITOR V1.2 `src/lib/work-report.js` (MIT, původní autor Ax-For).
+// ODVOZENO beze změny logiky z `src/lib/work-report.js` doprovodné desktopové verze AI MONITOR
+// (fork Session Observer, MIT; soubor v původním projektu není).
 // Změny: ESM -> CommonJS, odstraněny pouze formátovací funkce pro UI. Shoda se zdrojem se hlídá
 // porovnávacím testem tests/work-time.test.js (golden test proti originálnímu modulu).
 // Pure work-report calculations in Europe/Prague time.

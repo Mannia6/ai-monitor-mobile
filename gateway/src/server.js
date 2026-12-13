@@ -25,7 +25,7 @@ function createApp(options = {}) {
   const shared = {};
   const ctx = { config, upstream, schema: SNAPSHOT_SCHEMA, metaSchema: META_SCHEMA, salt, shared, clock, manager: null, getSection: (n) => ctx.manager?.entries.get(n) };
   const sections = createSections({ ...ctx, get manager() { return ctx.manager; } });
-  const manager = createManager({ upstream, sections, schema: SNAPSHOT_SCHEMA, clock, dataDir: config.dataDir, log, ...(options.manager || {}) });
+  const manager = createManager({ upstream, sections, schema: SNAPSHOT_SCHEMA, clock, dataDir: config.dataDir, namePolicy: config.projectNames, log, ...(options.manager || {}) });
   ctx.manager = manager;
   const auth = createAuth({ dataDir: config.dataDir, allowedLogins: config.allowedLogins, allowedDevices: config.allowedDevices, clock });
 
@@ -51,7 +51,7 @@ function createApp(options = {}) {
       if (!req.url || req.url.length > MAX_URL) return error(req, res, 414, "bad_request", "Adresa je příliš dlouhá");
       let url;
       try { url = new URL(req.url, "http://localhost"); } catch { return error(req, res, 400, "bad_request", "Neplatná adresa"); }
-      pathname = url.pathname.length > 64 ? "(dlouhá cesta)" : url.pathname;
+      pathname = ["/v1/health", "/v1/snapshot"].includes(url.pathname) ? url.pathname : "(jiná cesta)";
       // 1) autentizace (stejná odpověď pro všechny cesty a metody → nelze zjišťovat existenci cest)
       // za Serve je peer vždy loopback; zámek pokusů proto počítáme podle tailnet adresy klienta
       const verdict = auth.check({ headers: req.headers, remote: String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "?").slice(0, 64) });

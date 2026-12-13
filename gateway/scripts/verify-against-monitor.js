@@ -16,7 +16,7 @@ const { addToken } = require("../src/auth");
 const { loadConfig } = require("../src/config");
 const { createLimitsReader } = require("../src/limits-reader");
 
-const MON = path.join(os.homedir(), "AI_TOOLS", "session-observer-dev");
+const MON = process.env.AI_MONITOR_DIR || path.join(__dirname, "..", "..", "..", "desktop");
 const get = (port, p, headers = {}) => new Promise((resolve, reject) => http.get({ host: "127.0.0.1", port, path: p, headers, agent: false }, (r) => { let t = ""; r.on("data", (c) => { t += c; }); r.on("end", () => resolve(JSON.parse(t))); }).on("error", reject));
 const mon = (p, h) => get(8788, p, h);
 const checks = [];

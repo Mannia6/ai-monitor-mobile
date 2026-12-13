@@ -15,7 +15,7 @@ const PERSIST_DEBOUNCE_MS = 60_000;
 const PERSIST_REFRESH_MS = 10 * 60_000;
 const backoff = (n, base = 2000, cap = 60000) => Math.min(cap, base * 2 ** Math.max(0, n - 1));
 
-function createManager({ upstream, sections, schema, clock = Date.now, dataDir, log = () => {}, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), firstWaitMs = 3000, sse = true, heavyGapMs = 300, sseIdleMs = 90_000 }) {
+function createManager({ upstream, sections, schema, clock = Date.now, dataDir, log = () => {}, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), firstWaitMs = 3000, sse = true, heavyGapMs = 300, sseIdleMs = 90_000, namePolicy = "basename" }) {
   const entries = new Map();
   const byName = new Map(sections.map((s) => [s.name, s]));
   const monitor = { reachable: null, checkedAt: 0, safeMode: null, diag: null, diagAt: 0, probing: null };
@@ -35,6 +35,8 @@ function createManager({ upstream, sections, schema, clock = Date.now, dataDir, 
       const sec = byName.get(name), e = entries.get(name);
       if (!sec || !e || !saved || !Number.isFinite(saved.asOf)) continue;
       if (validate(schema, `#/$defs/${sec.def}`, saved.data).length) continue;
+      // Projekty uložené za jiného pravidla pro jména se znovu nepředávají.
+      if (name === "projects" && stored.namePolicy !== namePolicy) continue;
       Object.assign(e, { data: saved.data, asOf: saved.asOf, restored: true });
     }
   }
@@ -51,7 +53,7 @@ function createManager({ upstream, sections, schema, clock = Date.now, dataDir, 
     const now = clock();
     if (hash === lastDataHash && now - lastWriteAt < PERSIST_REFRESH_MS) return;
     const out = {}; for (const [n, e] of entries) if (e.data) out[n] = { data: e.data, asOf: e.asOf };
-    try { writeFileAtomic(file, JSON.stringify({ version: 1, savedAt: now, sections: out })); lastDataHash = hash; lastWriteAt = now; }
+    try { writeFileAtomic(file, JSON.stringify({ version: 1, namePolicy, savedAt: now, sections: out })); lastDataHash = hash; lastWriteAt = now; }
     catch (err) { log(`persist selhal: ${err.code || err.message}`); }
   }
   function schedulePersist() { if (file && !persistTimer) { persistTimer = setTimeout(persistNow, PERSIST_DEBOUNCE_MS); persistTimer.unref?.(); } }

@@ -1,8 +1,11 @@
 # Third-party notices
 
-`gateway/src/work-time.js` is derived from `src/lib/work-report.js` of Session Observer
-(https://github.com/Ax-For/session-observer), and one token-counting rule in
-`gateway/src/collectors/projects.js` follows `shared/observer-core.js`:
+`gateway/src/work-time.js` and the method in `gateway/src/limits-reader.js` come from
+`src/lib/work-report.js` and `server/limits.js` of the companion desktop AI MONITOR, a fork of
+Session Observer (https://github.com/Ax-For/session-observer). Those two files were added in the
+fork and are not part of the upstream project. One token-counting rule in
+`gateway/src/collectors/projects.js` follows upstream `shared/observer-core.js`. The fork keeps
+the upstream license:
 
 MIT License
 

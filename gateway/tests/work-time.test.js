@@ -8,7 +8,7 @@ const { pathToFileURL } = require("node:url");
 const mine = require("../src/work-time");
 const { compute } = require("../src/collectors/work");
 
-const UI = path.join(os.homedir(), "AI_TOOLS", "session-observer-dev", "src", "lib", "work-report.js");
+const UI = path.join(process.env.AI_MONITOR_DIR || path.join(__dirname, "..", "..", "..", "desktop"), "src", "lib", "work-report.js");
 
 // deterministická náhoda
 let seed = 12345; const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };

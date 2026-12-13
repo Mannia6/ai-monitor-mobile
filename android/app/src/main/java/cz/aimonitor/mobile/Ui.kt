@@ -109,23 +109,28 @@ fun App(
             Column(Modifier.safeDrawingPadding().imePadding()) {
                 if (!state.paired) PairScreen(state.address, onPair)
                 // Zamčená aplikace data vůbec nevykreslí.
-                else if (locked) LockScreen(onUnlock)
-                else Main(state, now, onPair, onUnpair, onRefresh, onSecure, initialTab, deviceSecure)
+                else if (locked) LockScreen(deviceSecure, onUnlock, onUnpair)
+                else Main(state, now, onPair, onUnpair, onRefresh, onSecure, initialTab)
             }
         }
     }
 }
 
 @Composable
-private fun LockScreen(onUnlock: () -> Unit) {
+private fun LockScreen(deviceSecure: Boolean, onUnlock: () -> Unit, onUnpair: () -> Unit) {
     Column(
         Modifier.fillMaxSize().padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text("AI MONITOR", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        Text("Aplikace je zamčená.")
-        Button(onClick = onUnlock) { Text("Odemknout") }
+        if (deviceSecure) {
+            Text("Aplikace je zamčená.")
+            Button(onClick = onUnlock) { Text("Odemknout") }
+        } else {
+            Text("Telefon nemá zámek obrazovky. Nastavte PIN nebo otisk, nebo aplikaci odpárujte.")
+            OutlinedButton(onClick = onUnpair) { Text("Odpárovat a smazat data") }
+        }
     }
 }
 
@@ -162,7 +167,6 @@ private fun Main(
     onRefresh: () -> Unit,
     onSecure: (Boolean) -> Unit,
     initialTab: Int,
-    deviceSecure: Boolean,
 ) {
     var tab by rememberSaveable { mutableIntStateOf(initialTab) }
     if (state.rejected) {
@@ -194,14 +198,14 @@ private fun Main(
     val snapshot = state.snapshot
     if (snapshot == null) {
         Text(if (state.loading) "Načítám data…" else "Zatím žádná data.", Modifier.padding(20.dp))
-        if (tab == 3) Page { PairingCard(state.address, onUnpair, deviceSecure) }
+        if (tab == 3) Page { PairingCard(state.address, onUnpair) }
         return
     }
     when (tab) {
         0 -> Overview(snapshot, now)
         1 -> ProjectList(snapshot.projects, now)
         2 -> UsagePage(snapshot, now)
-        else -> SystemPage(snapshot, state.address, now, onUnpair, deviceSecure)
+        else -> SystemPage(snapshot, state.address, now, onUnpair)
     }
 }
 
@@ -393,15 +397,11 @@ private fun battery(host: Host): String {
 }
 
 @Composable
-private fun PairingCard(address: String, onUnpair: () -> Unit, deviceSecure: Boolean) {
+private fun PairingCard(address: String, onUnpair: () -> Unit) {
     var confirm by remember { mutableStateOf(false) }
     Block("Spárování") {
         Text(address, style = MaterialTheme.typography.bodySmall)
-        Text(
-            if (deviceSecure) "Zámek aplikace: po spuštění a po 5 minutách mimo aplikaci"
-            else "Zámek aplikace je vypnutý, protože telefon nemá zámek obrazovky.",
-            style = MaterialTheme.typography.bodySmall, color = if (deviceSecure) Gray else Red,
-        )
+        Text("Zámek aplikace: po spuštění a po 5 minutách mimo aplikaci", style = MaterialTheme.typography.bodySmall, color = Gray)
         OutlinedButton(onClick = { if (confirm) onUnpair() else confirm = true }) {
             Text(if (confirm) "Opravdu odpárovat a smazat data" else "Odpárovat")
         }
@@ -409,7 +409,7 @@ private fun PairingCard(address: String, onUnpair: () -> Unit, deviceSecure: Boo
 }
 
 @Composable
-private fun SystemPage(s: Snapshot, address: String, now: Long, onUnpair: () -> Unit, deviceSecure: Boolean) = Page {
+private fun SystemPage(s: Snapshot, address: String, now: Long, onUnpair: () -> Unit) = Page {
     Block("Počítač", sectionNote(s.system, now)) {
         val host = s.system.data
         if (host == null) Text(NOT_AVAILABLE)
@@ -426,7 +426,7 @@ private fun SystemPage(s: Snapshot, address: String, now: Long, onUnpair: () -> 
         Line("Brána", s.gatewayVersion)
         Line("Data vytvořena", s.generatedAt?.let { clock(it, now) } ?: NOT_AVAILABLE)
     }
-    PairingCard(address, onUnpair, deviceSecure)
+    PairingCard(address, onUnpair)
 }
 
 /** „2026-12-13“ → „13. 12.“ */

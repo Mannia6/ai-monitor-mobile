@@ -13,6 +13,8 @@ const { addToken, revokeToken } = require("../src/auth");
 
 const config = loadConfig();
 const remoteUrl = process.argv[2];
+// Skript na tuto adresu posílá platný dočasný token, proto jen HTTPS adresa v tailnetu.
+if (remoteUrl && !/^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.ts\.net$/.test(remoteUrl)) { console.error("Adresa musí mít tvar https://<pc>.<tailnet>.ts.net"); process.exit(2); }
 let failed = 0;
 const check = (name, ok, detail = "") => { if (!ok) failed += 1; console.log(`${ok ? "OK   " : "CHYBA"} ${name}${detail ? ` (${detail})` : ""}`); };
 const get = (port, p, headers = {}, method = "GET") => new Promise((resolve) => {

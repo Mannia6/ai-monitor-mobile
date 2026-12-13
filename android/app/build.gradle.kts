@@ -1,6 +1,13 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+}
+
+// Vydavatelský klíč mimo Git: keystore.properties se storeFile, storePassword, keyAlias, keyPassword.
+val releaseKey = rootProject.file("keystore.properties").takeIf { it.isFile }?.let { file ->
+    Properties().apply { file.inputStream().use { load(it) } }
 }
 
 android {
@@ -11,15 +18,31 @@ android {
         applicationId = "cz.aimonitor.mobile"
         minSdk = 26
         targetSdk = 37
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
+    }
+
+    signingConfigs {
+        releaseKey?.let { key ->
+            create("release") {
+                storeFile = rootProject.file(key.getProperty("storeFile"))
+                storePassword = key.getProperty("storePassword")
+                keyAlias = key.getProperty("keyAlias")
+                keyPassword = key.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
         release {
-            // Osobní instalace mimo obchod: podpis místním klíčem, ale sestavení bez ladění.
-            signingConfig = signingConfigs.getByName("debug")
+            // Bez keystore.properties vznikne nepodepsané APK, které nejde omylem vydat ani nainstalovat.
+            signingConfig = signingConfigs.findByName("release")
             optimization { enable = false }
+        }
+        // Jen pro vlastní telefon: bez ladění, podepsané místním ladicím klíčem. Nešířit.
+        create("personal") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 

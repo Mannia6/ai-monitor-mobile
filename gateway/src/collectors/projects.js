@@ -42,6 +42,9 @@ function createResolver({ meta, salt }) {
   };
 }
 
+// Cesta v názvu (i importovaném) se ven neposílá.
+const looksLikePath = (name) => /[\\/]/.test(name);
+
 function build({ sessionsPayload, meta, salt, projectNames }) {
   const { byDir, unmapped } = lookup(meta);
   const seen = new Set();
@@ -84,6 +87,11 @@ function build({ sessionsPayload, meta, salt, projectNames }) {
       const billable = Number(s.aggregateToken?.input || 0) + Number(s.aggregateToken?.cacheReadInput ?? s.aggregateToken?.cachedInput ?? 0) + Number(s.aggregateToken?.cacheCreationInput || 0) + Number(s.aggregateToken?.output || 0);
       if (billable > 0) { if (Number(s.knownTokenTotal) >= billable) { target.priced += 1; target.usd = (target.usd || 0) + (Number(s.estimatedUsd) || 0); } else target.usdOk = false; }
     }
+  }
+  // "anonymous": ven jdou jen vygenerovaná jména, bez ohledu na import.
+  let hidden = 0;
+  for (const r of rows.values()) {
+    if (projectNames === "anonymous" || looksLikePath(r.name)) { hidden += 1; r.name = `${r.mapped ? "Projekt" : "Nezařazený adresář"} #${hidden}`; }
   }
   const items = [...rows.values()].map((r) => {
     const total = r.tokens.codex == null && r.tokens.claude == null ? null : (r.tokens.codex || 0) + (r.tokens.claude || 0);

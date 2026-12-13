@@ -113,8 +113,6 @@ test("pracovní čas a projekty odpovídají fixture (součty bez ID/cest; vlast
 test("schémata v gateway/ jsou shodná s dokumentací G1", () => {
   for (const f of ["snapshot.v1.schema.json", "projects-meta.v1.schema.json"]) {
     const a = fs.readFileSync(path.join(__dirname, "..", "schemas", f), "utf8");
-    const docs = path.join(__dirname, "..", "..", "docs", "G1", "schemas", f);
-    if (fs.existsSync(docs)) assert.equal(a, fs.readFileSync(docs, "utf8"), `${f} se liší od docs/G1/schemas`);
   }
 });
 

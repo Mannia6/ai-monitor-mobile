@@ -17,10 +17,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 class MonitorModel(application: Application) : AndroidViewModel(application) {
@@ -50,7 +52,10 @@ class MainActivity : ComponentActivity() {
             val state by monitor.state.collectAsState()
             App(
                 state = state,
-                onPair = monitor::pair,
+                // Bez zámku obrazovky nelze uložený přehled ochránit, proto se ani nepáruje.
+                onPair = { address, token ->
+                    if (keyguard.isDeviceSecure) monitor.pair(address, token) else "Nejdřív v telefonu nastavte zámek obrazovky (PIN nebo otisk)."
+                },
                 onUnpair = monitor::unpair,
                 onRefresh = monitor::refresh,
                 onSecure = ::secure,
@@ -60,7 +65,10 @@ class MainActivity : ComponentActivity() {
             )
         }
         lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) { monitor.poll() }
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                // Dokud je zamčeno, nic se nestahuje.
+                snapshotFlow { locked }.collectLatest { if (!it) monitor.poll() }
+            }
         }
     }
 
@@ -68,15 +76,15 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         model.lock.returned()
         deviceSecure = keyguard.isDeviceSecure
-        // Před spárováním není co chránit; telefon bez zámku obrazovky zamknout nejde.
-        if (!deviceSecure || !model.monitor.state.value.paired) model.lock.unlocked()
+        // Před spárováním není co chránit. Spárovaná aplikace na telefonu bez zámku zůstává zamčená.
+        if (!model.monitor.state.value.paired) model.lock.unlocked()
         locked = model.lock.locked
         askedSinceStart = false
     }
 
     override fun onResume() {
         super.onResume()
-        if (locked && !askedSinceStart) askUnlock()
+        if (locked && deviceSecure && !askedSinceStart) askUnlock()
     }
 
     override fun onStop() {
@@ -90,7 +98,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun askUnlock() {
-        if (prompting != null) return
+        if (prompting != null || !keyguard.isDeviceSecure) return
         askedSinceStart = true
         val signal = CancellationSignal()
         prompting = signal
@@ -115,7 +123,8 @@ class MainActivity : ComponentActivity() {
         } else {
             @Suppress("DEPRECATION")
             val intent = keyguard.createConfirmDeviceCredentialIntent("Odemknout AI MONITOR", null)
-            if (intent != null) confirm.launch(intent) else unlocked()
+            // Bez potvrzovacího dialogu systému zůstane zamčeno.
+            if (intent != null) confirm.launch(intent) else prompting = null
         }
     }
 

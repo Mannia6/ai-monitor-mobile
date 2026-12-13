@@ -2,12 +2,13 @@
 // Úpravy místní konfigurace brány (config.json v datovém adresáři, 0600).
 const net = require("node:net");
 const path = require("node:path");
-const { readJsonFile, writeFileAtomic, cleanText } = require("./util");
+const { writeFileAtomic, cleanText } = require("./util");
+const { readConfigFile } = require("./config-file");
 const { readTailscaleLogin } = require("./collectors/system");
 const { loadTokens } = require("./auth");
 
 const file = (dataDir) => path.join(dataDir, "config.json");
-const read = (dataDir) => readJsonFile(file(dataDir)) || {};
+const read = (dataDir) => readConfigFile(dataDir);
 const write = (dataDir, value) => writeFileAtomic(file(dataDir), `${JSON.stringify(value, null, 2)}\n`);
 
 async function setAllowedLogin(config, login, lookup = readTailscaleLogin) {

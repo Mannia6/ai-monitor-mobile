@@ -16,14 +16,14 @@ test("O1: nezařazený adresář = skutečný název složky; úplná cesta se n
   assert.ok(!JSON.stringify(r.items).includes("/home/") && !JSON.stringify(r.items).includes("/work/"));
   assert.ok(r.items.every((i) => /^dir:[0-9a-f]{16}$/.test(i.id)));
 });
-test("O1: vlastní pojmenování přebije název složky; anonymní režim → „Nezařazený adresář #n“", () => {
+test("O1: vlastní pojmenování přebije název složky; anonymní režim posílá jen „Nezařazený adresář #n“", () => {
   const m = meta({ projects: [], unmapped: [{ directory: "/work/Jablicka", name: "Deset jablíček", favorite: true }] });
   const r = build({ sessionsPayload: payload(), meta: m, salt: SALT, projectNames: "basename" });
   assert.equal(r.items.find((i) => i.name === "Deset jablíček").favorite, true);
   const anon = build({ sessionsPayload: payload(), meta: null, salt: SALT, projectNames: "anonymous" });
   assert.ok(anon.items.every((i) => /^Nezařazený adresář #\d+$/.test(i.name)));
   const mixed = build({ sessionsPayload: payload(), meta: m, salt: SALT, projectNames: "anonymous" });
-  assert.ok(mixed.items.some((i) => i.name === "Deset jablíček"), "vlastní název platí i v anonymním režimu");
+  assert.ok(mixed.items.every((i) => /^Nezařazený adresář #\d+$/.test(i.name)), "anonymní režim neposílá ani vlastní názvy");
 });
 test("importovaný projekt: stav, oblíbené, mapped=true, název z importu; adresář se neobjeví zvlášť", () => {
   const r = build({ sessionsPayload: payload(), meta: meta(), salt: SALT, projectNames: "basename" });

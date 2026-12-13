@@ -6,7 +6,7 @@ const os = require("node:os");
 const path = require("node:path");
 const { createLimitsReader, listJsonl } = require("../src/limits-reader");
 
-const ORIGINAL = path.join(os.homedir(), "AI_TOOLS", "session-observer-dev", "server", "limits.js");
+const ORIGINAL = path.join(process.env.AI_MONITOR_DIR || path.join(__dirname, "..", "..", "..", "desktop"), "server", "limits.js");
 const NOW = Date.parse("2026-12-12T12:00:00Z");
 const rec = (offsetMs, used5, reset5, usedW, resetW, id = "codex") => JSON.stringify({ timestamp: new Date(NOW - offsetMs).toISOString(), payload: { rate_limits: { limit_id: id, primary: { window_minutes: 300, used_percent: used5, resets_at: reset5 }, secondary: { window_minutes: 10080, used_percent: usedW, resets_at: resetW } } } });
 
