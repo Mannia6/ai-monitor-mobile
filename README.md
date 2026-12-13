@@ -2,7 +2,7 @@
 
 **English** | [Čeština](README.cs.md)
 
-Read-only mobile dashboard for AI coding agents (Codex, Claude Code) running on your own PC: usage limits, agent state, tokens, working time, projects and machine health. Companion to the desktop AI MONITOR, a modified fork of [Session Observer](https://github.com/Ax-For/session-observer) by Ax-For, published by the same author as a separate repository (version 0.1.1 based on upstream commit `85e84134`). You need that fork: the original project has no `manage-dev.sh` and lacks some of the API the gateway reads. Developed with AI assistance (Claude, Codex). The Android app is in English and switches to Czech on a Czech phone; the desktop UI and the gateway command-line messages are currently Czech.
+Read-only mobile dashboard for AI coding agents (Codex, Claude Code) running on your own PC: usage limits, agent state, tokens, working time, projects and machine health. Companion to the desktop [AI MONITOR](https://github.com/Mannia6/session-observer), a modified fork of [Session Observer](https://github.com/Ax-For/session-observer) by Ax-For, published by the same author as a separate repository (version 0.1.1 based on upstream commit `85e84134`). You need that fork: the original project has no `manage-dev.sh` and lacks some of the API the gateway reads. Developed with AI assistance (Claude, Codex). The Android app is in English and switches to Czech on a Czech phone; the desktop UI and the gateway command-line messages are currently Czech.
 
 ```
 Android app ── Tailscale (HTTPS, tailnet only) ──> gateway 127.0.0.1:8799 ──> AI MONITOR 127.0.0.1:8788

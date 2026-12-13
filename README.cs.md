@@ -2,7 +2,7 @@
 
 [English](README.md) | **Čeština**
 
-Mobilní přehled (jen pro čtení) o AI agentech na vašem počítači (Codex, Claude Code): limity, stav agentů, tokeny, odpracovaný čas, projekty a stav počítače. Doplněk desktopového AI MONITORU, upraveného forku [Session Observer](https://github.com/Ax-For/session-observer) od Ax-For, který stejný autor zveřejňuje v samostatném repozitáři (verze 0.1.1 založená na commitu `85e84134`). Ten fork potřebujete: původní projekt nemá `manage-dev.sh` a chybí mu část API, které brána čte. Vyvíjeno s pomocí AI (Claude, Codex). Android aplikace je anglicky a na českém telefonu česky; desktopové rozhraní a hlášky brány jsou česky.
+Mobilní přehled (jen pro čtení) o AI agentech na vašem počítači (Codex, Claude Code): limity, stav agentů, tokeny, odpracovaný čas, projekty a stav počítače. Doplněk desktopového [AI MONITORU](https://github.com/Mannia6/session-observer), upraveného forku [Session Observer](https://github.com/Ax-For/session-observer) od Ax-For, který stejný autor zveřejňuje v samostatném repozitáři (verze 0.1.1 založená na commitu `85e84134`). Ten fork potřebujete: původní projekt nemá `manage-dev.sh` a chybí mu část API, které brána čte. Vyvíjeno s pomocí AI (Claude, Codex). Android aplikace je anglicky a na českém telefonu česky; desktopové rozhraní a hlášky brány jsou česky.
 
 ```
 Android aplikace ── Tailscale (HTTPS, jen tailnet) ──> brána 127.0.0.1:8799 ──> AI MONITOR 127.0.0.1:8788
