@@ -66,6 +66,7 @@ async function live() {
 async function monitorDown() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "amm-down-"));
   const { token } = addToken(dir, "kontrola");
+  fs.writeFileSync(path.join(dir, "config.json"), "{}\n"); // vědomě jen s tokenem
   const child = spawn(process.execPath, [path.join(__dirname, "..", "bin", "amm.js"), "serve"], { env: { ...process.env, AMM_DATA_DIR: dir, AMM_PORT: "8798", AMM_UPSTREAM: "http://127.0.0.1:8797" }, stdio: "ignore" });
   try {
     await new Promise((r) => setTimeout(r, 1500));

@@ -38,6 +38,7 @@ const desktopProbe = async () => { const out = { sessions: [], limits: [] }; out
 (async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "amm-measure-"));
   const { token } = addToken(dir, "measure");
+  fs.writeFileSync(path.join(dir, "config.json"), "{}\n"); // vědomě jen s tokenem
   const pool = Array.from({ length: 20 }, (_, i) => addToken(dir, `zatez${i}`).token); // 20 tokenů: rate-limit 60/min platí na token, zátěžový test ho nesmí zkreslit
   const flags = (process.env.AMM_NODE_FLAGS || "").split(" ").filter(Boolean);
   const child = spawn(process.execPath, [...flags, path.join(__dirname, "..", "bin", "amm.js"), "serve"], { env: { ...process.env, AMM_DATA_DIR: dir, AMM_PORT: "8799", AMM_UPSTREAM: "http://127.0.0.1:8788", AMM_DEBUG_STATS: "1" }, stdio: ["ignore", "ignore", "pipe"] });
