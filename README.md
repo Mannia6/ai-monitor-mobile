@@ -8,6 +8,15 @@ Read-only mobile dashboard for AI coding agents (Codex, Claude Code) running on 
 Android app ── Tailscale (HTTPS, tailnet only) ──> gateway 127.0.0.1:8799 ──> AI MONITOR 127.0.0.1:8788
 ```
 
+<p>
+  <img src="docs/screenshots/en-overview.png" width="24%" alt="Overview">
+  <img src="docs/screenshots/en-projects.png" width="24%" alt="Projects">
+  <img src="docs/screenshots/en-usage.png" width="24%" alt="Usage">
+  <img src="docs/screenshots/en-system.png" width="24%" alt="System">
+</p>
+
+_Android app with made-up demo data. On a Czech phone it is in Czech._
+
 ## Parts
 
 - `gateway/` – Node.js 22.15+, no dependencies, listens on loopback only, `GET`/`HEAD` only. See `gateway/README.md`.

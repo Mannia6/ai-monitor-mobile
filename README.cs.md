@@ -8,6 +8,15 @@ Mobilní přehled (jen pro čtení) o AI agentech na vašem počítači (Codex, 
 Android aplikace ── Tailscale (HTTPS, jen tailnet) ──> brána 127.0.0.1:8799 ──> AI MONITOR 127.0.0.1:8788
 ```
 
+<p>
+  <img src="docs/screenshots/telefon-prehled.jpg" width="24%" alt="Přehled">
+  <img src="docs/screenshots/cs-projects.png" width="24%" alt="Projekty">
+  <img src="docs/screenshots/telefon-spotreba.jpg" width="24%" alt="Spotřeba">
+  <img src="docs/screenshots/telefon-system.jpg" width="24%" alt="Systém">
+</p>
+
+_Přehled, Spotřeba a Systém jsou snímky ze skutečného telefonu. Projekty mají vymyšlená ukázková data._
+
 ## Části
 
 - `gateway/` – Node.js 22.15+, bez závislostí, jen loopback, jen `GET`/`HEAD`. Viz `gateway/README.cs.md`.
