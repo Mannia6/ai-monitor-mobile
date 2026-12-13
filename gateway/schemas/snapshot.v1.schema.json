@@ -1,0 +1,286 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ai-monitor-mobile/snapshot.v1",
+  "title": "AI MONITOR Mobile – GET /v1/snapshot",
+  "type": "object",
+  "required": ["schema", "generatedAt", "gateway", "sections"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": 1 },
+    "generatedAt": { "$ref": "#/$defs/utc", "description": "Čas sestavení odpovědi v bráně." },
+    "gateway": {
+      "type": "object",
+      "required": ["version", "startedAt", "monitor"],
+      "additionalProperties": false,
+      "properties": {
+        "version": { "type": "string", "maxLength": 32 },
+        "startedAt": { "$ref": "#/$defs/utc" },
+        "monitor": {
+          "type": "object",
+          "required": ["reachable", "checkedAt"],
+          "additionalProperties": false,
+          "properties": {
+            "reachable": { "type": "boolean", "description": "Odpověděl AI MONITOR na lehký dotaz." },
+            "checkedAt": { "$ref": "#/$defs/utc" },
+            "safeMode": { "type": ["boolean", "null"] }
+          }
+        }
+      }
+    },
+    "sections": {
+      "type": "object",
+      "required": ["limits", "agents", "activity", "usage", "work", "projects", "system"],
+      "additionalProperties": false,
+      "properties": {
+        "limits": { "$ref": "#/$defs/envelope", "properties": { "data": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/limits" }] } } },
+        "agents": { "$ref": "#/$defs/envelope", "properties": { "data": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/agents" }] } } },
+        "activity": { "$ref": "#/$defs/envelope", "properties": { "data": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/activity" }] } } },
+        "usage": { "$ref": "#/$defs/envelope", "properties": { "data": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/usage" }] } } },
+        "work": { "$ref": "#/$defs/envelope", "properties": { "data": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/work" }] } } },
+        "projects": { "$ref": "#/$defs/envelope", "properties": { "data": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/projects" }] } } },
+        "system": { "$ref": "#/$defs/envelope", "properties": { "data": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/system" }] } } }
+      }
+    }
+  },
+  "$defs": {
+    "utc": { "type": "string", "format": "date-time", "pattern": "Z$" },
+    "pct": { "type": "number", "minimum": 0, "maximum": 100 },
+    "count": { "type": "integer", "minimum": 0 },
+    "envelope": {
+      "type": "object",
+      "required": ["status", "asOf", "ttlSeconds", "data"],
+      "properties": {
+        "status": { "enum": ["ok", "stale", "unavailable"], "description": "ok = čerstvé; stale = poslední platná hodnota po selhání zdroje; unavailable = nikdy nezískáno." },
+        "asOf": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/utc" }], "description": "Kdy byla data skutečně získána (ne kdy je brána poslala)." },
+        "ttlSeconds": { "type": "integer", "minimum": 1, "description": "Doporučená doba, po kterou je údaj považován za čerstvý." },
+        "reason": { "enum": ["monitor_down", "upstream_timeout", "upstream_error", "collector_error", "not_collected_yet", "disabled"] },
+        "data": {}
+      }
+    },
+    "limitWindow": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["usedPercent", "resetsAt", "capturedAt"],
+          "additionalProperties": false,
+          "properties": {
+            "usedPercent": { "$ref": "#/$defs/pct" },
+            "resetsAt": { "$ref": "#/$defs/utc" },
+            "capturedAt": { "$ref": "#/$defs/utc" }
+          }
+        }
+      ]
+    },
+    "limitPair": {
+      "type": "object",
+      "required": ["fiveHour", "week"],
+      "additionalProperties": false,
+      "properties": { "fiveHour": { "$ref": "#/$defs/limitWindow" }, "week": { "$ref": "#/$defs/limitWindow" } }
+    },
+    "limits": {
+      "type": "object",
+      "required": ["codex", "claude", "origin"],
+      "additionalProperties": false,
+      "properties": {
+        "codex": { "$ref": "#/$defs/limitPair" },
+        "claude": { "$ref": "#/$defs/limitPair" },
+        "origin": { "enum": ["monitor", "fallback"], "description": "monitor = GET /api/limits; fallback = vlastní čtení při vypnutém AI MONITORU (viz 07)." }
+      }
+    },
+    "agentState": { "enum": ["running", "waiting", "recent", "inactive", "unknown"] },
+    "agents": {
+      "type": "object",
+      "required": ["bySource", "processes"],
+      "additionalProperties": false,
+      "properties": {
+        "bySource": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "codex": { "$ref": "#/$defs/sourceState" },
+            "claude": { "$ref": "#/$defs/sourceState" }
+          }
+        },
+        "processes": {
+          "type": "array", "maxItems": 40,
+          "items": {
+            "type": "object",
+            "required": ["source", "state", "uptimeSeconds"],
+            "additionalProperties": false,
+            "properties": {
+              "source": { "enum": ["codex", "claude"] },
+              "state": { "$ref": "#/$defs/agentState" },
+              "projectId": { "type": ["string", "null"] },
+              "uptimeSeconds": { "$ref": "#/$defs/count" },
+              "lastActivityAt": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/utc" }] }
+            }
+          }
+        }
+      }
+    },
+    "sourceState": {
+      "type": "object",
+      "required": ["state", "running", "waiting", "evidence"],
+      "additionalProperties": false,
+      "properties": {
+        "state": { "$ref": "#/$defs/agentState", "description": "Nejvyšší stav přes procesy zdroje: running > waiting > recent > inactive > unknown." },
+        "running": { "$ref": "#/$defs/count" },
+        "waiting": { "$ref": "#/$defs/count" },
+        "lastActivityAt": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/utc" }] },
+        "evidence": { "type": "array", "items": { "enum": ["process", "live_speed", "log_mtime", "monitor_latest"] }, "uniqueItems": true }
+      }
+    },
+    "activity": {
+      "type": "object",
+      "required": ["windowSeconds", "totalTokPerSec", "bySource"],
+      "additionalProperties": false,
+      "properties": {
+        "windowSeconds": { "type": "number" },
+        "totalTokPerSec": { "type": ["number", "null"], "minimum": 0 },
+        "bySource": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["source", "generating", "tools"],
+            "additionalProperties": false,
+            "properties": {
+              "source": { "enum": ["codex", "claude"] },
+              "generating": { "$ref": "#/$defs/count" },
+              "tools": { "$ref": "#/$defs/count" },
+              "tokPerSec": { "type": ["number", "null"], "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "tokenBreakdown": {
+      "type": "object",
+      "required": ["counted"],
+      "additionalProperties": false,
+      "properties": {
+        "counted": { "$ref": "#/$defs/count", "description": "Součet tak, jak jej počítá AI MONITOR (usageStats.tokens / effectiveTotal)." },
+        "input": { "$ref": "#/$defs/count" },
+        "cacheRead": { "$ref": "#/$defs/count" },
+        "cacheCreation": { "$ref": "#/$defs/count" },
+        "output": { "$ref": "#/$defs/count" },
+        "reasoning": { "$ref": "#/$defs/count" }
+      }
+    },
+    "usagePeriod": {
+      "type": "object",
+      "required": ["tokens", "estimatedUsd"],
+      "additionalProperties": false,
+      "properties": {
+        "from": { "$ref": "#/$defs/utc" },
+        "tokens": { "$ref": "#/$defs/tokenBreakdown" },
+        "bySource": { "type": "object", "additionalProperties": false, "properties": { "codex": { "$ref": "#/$defs/count" }, "claude": { "$ref": "#/$defs/count" } } },
+        "sessions": { "$ref": "#/$defs/count" },
+        "prompts": { "$ref": "#/$defs/count" },
+        "toolCalls": { "$ref": "#/$defs/count" },
+        "estimatedUsd": { "type": ["number", "null"], "minimum": 0, "description": "null = nelze úplně ocenit (nikdy 0 jako náhrada)." }
+      }
+    },
+    "usage": {
+      "type": "object",
+      "required": ["today", "week", "daily", "quality"],
+      "additionalProperties": false,
+      "properties": {
+        "today": { "$ref": "#/$defs/usagePeriod" },
+        "week": { "$ref": "#/$defs/usagePeriod" },
+        "month": { "$ref": "#/$defs/usagePeriod" },
+        "daily": {
+          "type": "array", "maxItems": 31,
+          "items": {
+            "type": "object",
+            "required": ["date", "tokens"],
+            "additionalProperties": false,
+            "properties": { "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }, "tokens": { "$ref": "#/$defs/count" }, "outputTokPerSec": { "type": ["number", "null"] } }
+          }
+        },
+        "quality": {
+          "type": "object",
+          "required": ["costCoveragePercent", "unknownModels"],
+          "additionalProperties": false,
+          "properties": { "costCoveragePercent": { "$ref": "#/$defs/pct" }, "unknownModels": { "$ref": "#/$defs/count" }, "partial": { "type": "boolean" } }
+        }
+      }
+    },
+    "workPeriod": {
+      "type": "object",
+      "required": ["ms"],
+      "additionalProperties": false,
+      "properties": {
+        "ms": { "$ref": "#/$defs/count" },
+        "byAgent": { "type": "object", "additionalProperties": false, "properties": { "codex": { "$ref": "#/$defs/count" }, "claude": { "$ref": "#/$defs/count" } } }
+      }
+    },
+    "work": {
+      "type": "object",
+      "required": ["timezone", "idleMinutes", "today", "week", "days"],
+      "additionalProperties": false,
+      "properties": {
+        "timezone": { "const": "Europe/Prague" },
+        "idleMinutes": { "enum": [1, 5, 10, 15, 30] },
+        "today": { "$ref": "#/$defs/workPeriod" },
+        "week": { "$ref": "#/$defs/workPeriod" },
+        "days": {
+          "type": "array", "maxItems": 14,
+          "items": { "type": "object", "required": ["date", "ms"], "additionalProperties": false, "properties": { "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }, "ms": { "$ref": "#/$defs/count" } } }
+        }
+      }
+    },
+    "projects": {
+      "type": "object",
+      "required": ["items", "total", "truncated"],
+      "additionalProperties": false,
+      "properties": {
+        "items": { "type": "array", "maxItems": 60, "items": { "$ref": "#/$defs/project" } },
+        "total": { "$ref": "#/$defs/count" },
+        "truncated": { "type": "boolean" },
+        "metaImportedAt": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/utc" }] }
+      }
+    },
+    "project": {
+      "type": "object",
+      "required": ["id", "name", "sessions", "tokens"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "maxLength": 80 },
+        "name": { "type": "string", "maxLength": 120 },
+        "status": { "enum": ["idea", "planning", "development", "testing", "done", "paused", "archived", null] },
+        "favorite": { "type": "boolean" },
+        "mapped": { "type": "boolean", "description": "true = projekt z importu; false = nezařazený adresář." },
+        "firstAt": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/utc" }] },
+        "latestAt": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/utc" }] },
+        "sessions": { "$ref": "#/$defs/count" },
+        "subagents": { "$ref": "#/$defs/count" },
+        "tokens": { "type": "object", "required": ["total"], "additionalProperties": false, "properties": { "total": { "type": ["integer", "null"] }, "codex": { "type": ["integer", "null"] }, "claude": { "type": ["integer", "null"] } } },
+        "estimatedUsd": { "type": ["number", "null"] },
+        "state": { "$ref": "#/$defs/agentState" }
+      }
+    },
+    "system": {
+      "type": "object",
+      "required": ["host"],
+      "additionalProperties": false,
+      "properties": {
+        "host": {
+          "type": "object",
+          "required": ["cpuPercent", "ramTotalMb", "ramFreeMb", "diskFreeGb", "diskTotalGb", "uptimeSeconds"],
+          "additionalProperties": false,
+          "properties": {
+            "cpuPercent": { "$ref": "#/$defs/pct" },
+            "ramTotalMb": { "$ref": "#/$defs/count" },
+            "ramFreeMb": { "$ref": "#/$defs/count" },
+            "diskFreeGb": { "$ref": "#/$defs/count" },
+            "diskTotalGb": { "$ref": "#/$defs/count" },
+            "batteryPercent": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/pct" }], "description": "null = bez baterie / nelze zjistit." },
+            "onAc": { "type": ["boolean", "null"] },
+            "uptimeSeconds": { "$ref": "#/$defs/count" }
+          }
+        }
+      }
+    }
+  }
+}

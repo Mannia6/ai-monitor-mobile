@@ -1,0 +1,10 @@
+{
+  "name": "ai-monitor-mobile-gateway",
+  "version": "0.2.0-g2",
+  "private": true,
+  "description": "Read-only brána pro AI MONITOR Mobile (bez závislostí, jen loopback).",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "bin": { "amm": "bin/amm.js" },
+  "scripts": { "test": "node --test --test-timeout=120000 tests/*.test.js", "serve": "node bin/amm.js serve" }
+}

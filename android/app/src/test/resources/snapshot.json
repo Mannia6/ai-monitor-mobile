@@ -1,0 +1,309 @@
+{
+ "schema": 1,
+ "generatedAt": "2026-12-13T09:29:16.700Z",
+ "gateway": {
+  "version": "0.2.0-g2",
+  "startedAt": "2026-12-13T09:29:14.774Z",
+  "monitor": {
+   "reachable": true,
+   "checkedAt": "2026-12-13T09:29:15.061Z",
+   "safeMode": true
+  }
+ },
+ "sections": {
+  "limits": {
+   "status": "ok",
+   "asOf": "2026-12-13T09:29:15.030Z",
+   "ttlSeconds": 15,
+   "data": {
+    "codex": {
+     "fiveHour": {
+      "usedPercent": 97,
+      "resetsAt": "2026-12-12T11:00:00.000Z",
+      "capturedAt": "2026-12-12T09:59:00.000Z"
+     },
+     "week": {
+      "usedPercent": 35,
+      "resetsAt": "2026-12-17T10:00:00.000Z",
+      "capturedAt": "2026-12-12T09:59:00.000Z"
+     }
+    },
+    "claude": {
+     "fiveHour": {
+      "usedPercent": 30,
+      "resetsAt": "2026-12-12T10:30:00.000Z",
+      "capturedAt": "2026-12-12T09:59:30.000Z"
+     },
+     "week": null
+    },
+    "origin": "monitor"
+   }
+  },
+  "agents": {
+   "status": "ok",
+   "asOf": "2026-12-13T09:29:14.997Z",
+   "ttlSeconds": 15,
+   "data": {
+    "bySource": {
+     "codex": {
+      "state": "unknown",
+      "running": 0,
+      "waiting": 0,
+      "lastActivityAt": null,
+      "evidence": []
+     },
+     "claude": {
+      "state": "unknown",
+      "running": 0,
+      "waiting": 0,
+      "lastActivityAt": null,
+      "evidence": []
+     }
+    },
+    "processes": []
+   }
+  },
+  "activity": {
+   "status": "ok",
+   "asOf": "2026-12-13T09:29:15.047Z",
+   "ttlSeconds": 15,
+   "data": {
+    "windowSeconds": 3,
+    "totalTokPerSec": 263.2,
+    "bySource": [
+     {
+      "source": "codex",
+      "generating": 0,
+      "tools": 1,
+      "tokPerSec": 0
+     },
+     {
+      "source": "claude",
+      "generating": 1,
+      "tools": 0,
+      "tokPerSec": 263.2
+     }
+    ]
+   }
+  },
+  "usage": {
+   "status": "ok",
+   "asOf": "2026-12-13T09:29:15.128Z",
+   "ttlSeconds": 60,
+   "data": {
+    "today": {
+     "tokens": {
+      "counted": 11000,
+      "input": 1000,
+      "cacheRead": 8000,
+      "cacheCreation": 1000,
+      "output": 100,
+      "reasoning": 7
+     },
+     "bySource": {
+      "claude": 6000,
+      "codex": 5000
+     },
+     "sessions": 3,
+     "prompts": 4,
+     "toolCalls": 12,
+     "estimatedUsd": null
+    },
+    "week": {
+     "tokens": {
+      "counted": 55000,
+      "input": 5000,
+      "cacheRead": 40000,
+      "cacheCreation": 5000,
+      "output": 500,
+      "reasoning": 7
+     },
+     "bySource": {
+      "claude": 30000,
+      "codex": 25000
+     },
+     "estimatedUsd": null
+    },
+    "daily": [
+     {
+      "date": "2026-12-11",
+      "tokens": 500,
+      "outputTokPerSec": null
+     },
+     {
+      "date": "2026-12-12",
+      "tokens": 700,
+      "outputTokPerSec": 88.8
+     }
+    ],
+    "quality": {
+     "costCoveragePercent": 0,
+     "unknownModels": 2,
+     "partial": true
+    },
+    "month": {
+     "from": "2026-11-12T10:00:00.000Z",
+     "tokens": {
+      "counted": 220000,
+      "input": 20000,
+      "cacheRead": 160000,
+      "cacheCreation": 20000,
+      "output": 2000,
+      "reasoning": 7
+     },
+     "bySource": {
+      "claude": 120000,
+      "codex": 100000
+     },
+     "estimatedUsd": null
+    }
+   }
+  },
+  "work": {
+   "status": "ok",
+   "asOf": "2026-12-13T09:29:15.162Z",
+   "ttlSeconds": 300,
+   "data": {
+    "timezone": "Europe/Prague",
+    "idleMinutes": 10,
+    "today": {
+     "ms": 0,
+     "byAgent": {
+      "codex": 0,
+      "claude": 0
+     }
+    },
+    "week": {
+     "ms": 2500000,
+     "byAgent": {
+      "codex": 900000,
+      "claude": 1600000
+     }
+    },
+    "days": [
+     {
+      "date": "2026-11-30",
+      "ms": 0
+     },
+     {
+      "date": "2026-12-01",
+      "ms": 0
+     },
+     {
+      "date": "2026-12-02",
+      "ms": 0
+     },
+     {
+      "date": "2026-12-03",
+      "ms": 0
+     },
+     {
+      "date": "2026-12-04",
+      "ms": 0
+     },
+     {
+      "date": "2026-12-05",
+      "ms": 0
+     },
+     {
+      "date": "2026-12-06",
+      "ms": 0
+     },
+     {
+      "date": "2026-12-07",
+      "ms": 0
+     },
+     {
+      "date": "2026-12-08",
+      "ms": 0
+     },
+     {
+      "date": "2026-12-09",
+      "ms": 0
+     },
+     {
+      "date": "2026-12-10",
+      "ms": 0
+     },
+     {
+      "date": "2026-12-11",
+      "ms": 0
+     },
+     {
+      "date": "2026-12-12",
+      "ms": 2500000
+     },
+     {
+      "date": "2026-12-13",
+      "ms": 0
+     }
+    ]
+   }
+  },
+  "projects": {
+   "status": "ok",
+   "asOf": "2026-12-13T09:29:15.194Z",
+   "ttlSeconds": 60,
+   "data": {
+    "items": [
+     {
+      "id": "dir:d47123d5c9ebef42",
+      "name": "CANARY_SECRET_PROJECT",
+      "status": null,
+      "favorite": false,
+      "mapped": false,
+      "firstAt": "2026-12-12T07:50:00.000Z",
+      "latestAt": "2026-12-12T09:58:00.000Z",
+      "sessions": 2,
+      "subagents": 1,
+      "tokens": {
+       "total": 13300,
+       "codex": 1100,
+       "claude": 12200
+      },
+      "estimatedUsd": null,
+      "state": "inactive"
+     },
+     {
+      "id": "dir:6ad2940d6b9c36ab",
+      "name": "Jablicka",
+      "status": null,
+      "favorite": false,
+      "mapped": false,
+      "firstAt": "2026-12-12T02:20:00.000Z",
+      "latestAt": "2026-12-12T03:20:00.000Z",
+      "sessions": 1,
+      "subagents": 0,
+      "tokens": {
+       "total": 1100,
+       "codex": 1100,
+       "claude": null
+      },
+      "estimatedUsd": null,
+      "state": "inactive"
+     }
+    ],
+    "total": 2,
+    "truncated": false,
+    "metaImportedAt": null
+   }
+  },
+  "system": {
+   "status": "ok",
+   "asOf": "2026-12-13T09:29:15.234Z",
+   "ttlSeconds": 60,
+   "data": {
+    "host": {
+     "cpuPercent": 63,
+     "ramTotalMb": 16291,
+     "ramFreeMb": 4870,
+     "diskFreeGb": 168,
+     "diskTotalGb": 476,
+     "uptimeSeconds": 50904,
+     "batteryPercent": 89,
+     "onAc": true
+    }
+   }
+  }
+ }
+}

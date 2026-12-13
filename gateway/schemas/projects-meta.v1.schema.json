@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ai-monitor-mobile/projects-meta.v1",
+  "title": "Metadata projektů (soubor brány projects-meta.json)",
+  "type": "object",
+  "required": ["schema", "importedAt", "origin", "projects"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": 1 },
+    "importedAt": { "type": "string", "format": "date-time" },
+    "origin": {
+      "type": "object",
+      "required": ["kind"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "enum": ["ai-monitor-browser-export", "manual"] },
+        "exportFileSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "browserOrigin": { "type": "string", "maxLength": 64, "description": "např. 127.0.0.1:8788 – localStorage je vázané na origin." }
+      }
+    },
+    "revision": { "type": "integer", "minimum": 0, "description": "Roste při každé změně souboru (základ pro budoucí synchronizaci)." },
+    "projects": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "directories"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[0-9a-fA-F-]{36}$", "description": "UUID projektu z prohlížeče (bez prefixu project:)." },
+          "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "directories": { "type": "array", "maxItems": 50, "items": { "type": "string", "pattern": "^/", "maxLength": 1024 } },
+          "status": { "enum": ["idea", "planning", "development", "testing", "done", "paused", "archived", null] },
+          "favorite": { "type": "boolean" },
+          "hidden": { "type": "boolean", "description": "Skryje projekt v mobilu (výchozí false)." },
+          "updatedAt": { "type": "string", "format": "date-time" },
+          "rev": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "unmapped": {
+      "type": "array",
+      "maxItems": 500,
+      "description": "Nastavení pro nezařazené adresáře (v prohlížeči klíč dir:<cwd>).",
+      "items": {
+        "type": "object",
+        "required": ["directory"],
+        "additionalProperties": false,
+        "properties": {
+          "directory": { "type": "string", "pattern": "^/", "maxLength": 1024 },
+          "name": { "type": "string", "maxLength": 120 },
+          "status": { "enum": ["idea", "planning", "development", "testing", "done", "paused", "archived", null] },
+          "favorite": { "type": "boolean" },
+          "hidden": { "type": "boolean" }
+        }
+      }
+    }
+  }
+}

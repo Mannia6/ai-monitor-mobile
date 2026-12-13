@@ -1,0 +1,11 @@
+node_modules/
+*.log
+.amm-data/
+inbox/
+*.bak-*
+last-good.json
+tokens.json
+salt
+projects-meta.json
+tmp/
+dist/
