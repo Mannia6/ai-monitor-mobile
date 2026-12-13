@@ -48,6 +48,7 @@ test("tiché SSE spojení (mrtvé po uspání) se rozpojí a obnoví", async () 
 
 test("druhá instance na stejném portu skončí kódem 3 a nic nezapíše", async () => {
   const port = await freePort(), dir = tmp();
+  fs.writeFileSync(path.join(dir, "config.json"), "{}\n"); // vědomě jen s tokenem
   const env = { ...process.env, AMM_DATA_DIR: dir, AMM_PORT: String(port), AMM_UPSTREAM: "http://127.0.0.1:1" };
   const first = spawn(process.execPath, [path.join(root, "bin", "amm.js"), "serve"], { env, stdio: "ignore" });
   try {
@@ -61,6 +62,7 @@ test("druhá instance na stejném portu skončí kódem 3 a nic nezapíše", asy
 
 test("keepalive: spustí bránu, druhé spuštění hned skončí, pád se obnoví, SIGTERM vše ukončí", async () => {
   const port = await freePort(), dir = tmp();
+  fs.writeFileSync(path.join(dir, "config.json"), "{}\n"); // vědomě jen s tokenem
   const env = { ...process.env, AMM_DATA_DIR: dir, AMM_PORT: String(port), AMM_UPSTREAM: "http://127.0.0.1:1" };
   const script = path.join(root, "windows", "gateway-keepalive.sh");
   const keep = spawn("bash", [script], { env, stdio: "ignore" });

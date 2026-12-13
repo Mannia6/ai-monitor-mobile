@@ -28,9 +28,9 @@ try {
   const config = cmd === "token" && ["list", "revoke", "rotate"].includes(sub) ? { dataDir: dataDirOf() } : loadConfig();
   const { SNAPSHOT_SCHEMA, META_SCHEMA } = (() => { const { SNAPSHOT_SCHEMA, META_SCHEMA } = require("../src/server"); return { SNAPSHOT_SCHEMA, META_SCHEMA }; })();
   if (cmd === "serve") {
-    // Zmizelá konfigurace vedle platných tokenů by tiše vypnula omezení účtu a zařízení.
-    if (!fs.existsSync(path.join(config.dataDir, "config.json")) && loadTokens(config.dataDir).length) {
-      throw new Error("Chybí config.json, ale existují tokeny. Nastavte omezení (config allow-login / allow-device), nebo režim jen s tokenem potvrďte příkazem: config clear-login");
+    // Bez uložené konfigurace se nespustí: omezení nastavená až za běhu by platila teprve po restartu.
+    if (!fs.existsSync(path.join(config.dataDir, "config.json"))) {
+      throw new Error("Chybí config.json. Nejdřív nastavte omezení (config allow-login, config allow-device), nebo vědomě zvolte režim jen s tokenem: config clear-login");
     }
     const { createApp } = require("../src/server");
     const app = createApp({ config });

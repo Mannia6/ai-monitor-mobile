@@ -17,7 +17,7 @@ Android app ── Tailscale (HTTPS, tailnet only) ──> gateway 127.0.0.1:879
 
 - **What leaves the PC:** usage limits, token and time totals, agent process state, system metrics (CPU, memory, disk, battery, uptime) and project names. No conversations, prompts, source code or credentials. Names containing a path are replaced; `"projectNames": "anonymous"` replaces every name, including imported ones. The response is built from an allow-list and validated against a JSON schema. A project name you choose is free text – do not put secrets in it. Renaming on the PC does not erase what the phone has cached until its next successful refresh.
 - **What the gateway reads:** the desktop API on loopback, `/proc` (process name, start time, working directory), Claude Code limits file and log timestamps, and as a fallback the tail of Codex logs (rate limits only).
-- **Access:** per-device token (only its SHA-256 is stored), optional Tailscale login and device-IP allow-list, rate limit and lockout. A damaged `config.json` stops the gateway instead of dropping the restrictions.
+- **Access:** per-device token (only its SHA-256 is stored), optional Tailscale login and device-IP allow-list, rate limit and lockout. The gateway does not start without a valid `config.json`, so a damaged file cannot silently drop the restrictions (an already running process keeps what it loaded).
 - **The app** keeps the token and last snapshot encrypted with an Android Keystore key, excludes them from backups, does not follow redirects, refuses to pair on a phone without a screen lock and locks itself with biometrics or PIN.
 - **Trust boundary:** designed for a PC used by one trusted person. Another local process can reach the loopback ports and can forge the identity headers that Tailscale Serve normally sets; the token is what protects the gateway there, and the desktop monitor has no authentication in this mode.
 - Never expose the gateway with Tailscale Funnel or a public port.
@@ -61,7 +61,7 @@ Do this once the gateway runs with the restrictions in place. On Windows, first 
 
 ```powershell
 tailscale serve --bg --https=443 http://127.0.0.1:8799   # never "funnel"
-tailscale serve --https=443 off                          # turns off just this rule
+tailscale serve --bg --https=443 off                          # turns off just this rule
 ```
 
 Do not use `tailscale serve reset`; it would delete all other Serve settings on the computer.

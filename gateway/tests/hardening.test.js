@@ -61,9 +61,12 @@ test("neznámá volba (překlep) v config.json je chyba", () => {
   }
 });
 
-test("CLI: token jde odvolat i s vadným config.json; bez konfigurace se brána s tokeny nespustí", () => {
+test("CLI: token jde odvolat i s vadným config.json; bez konfigurace se brána nespustí", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "amm-cli-"));
   const run = (...args) => spawnSync(process.execPath, [path.join(__dirname, "..", "bin", "amm.js"), ...args], { env: { ...process.env, AMM_DATA_DIR: dir, AMM_PORT: "18995" }, encoding: "utf8", timeout: 20_000 });
+  const empty = run("serve");
+  assert.equal(empty.status, 1, "ani bez tokenů se bez konfigurace nenaslouchá");
+  assert.match(empty.stderr, /Chybí config\.json/);
   const { id } = addToken(dir, "test");
   const serve = run("serve");
   assert.equal(serve.status, 1);

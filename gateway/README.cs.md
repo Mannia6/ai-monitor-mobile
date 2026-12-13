@@ -5,6 +5,12 @@
 Samostatná **read-only** brána mezi mobilním klientem a AI MONITOREM. Node ≥ 22, **bez externích závislostí**, nasloucháním **jen na `127.0.0.1:8799`**.
 
 ```bash
+# 1. nejdřív nastavení (bez config.json se brána nespustí)
+node bin/amm.js config allow-login --from-tailscale
+node bin/amm.js config allow-device <IPv4 telefonu> <IPv6 telefonu>
+#    ...nebo vědomě jen s tokenem, bez kontroly účtu a zařízení:  node bin/amm.js config clear-login
+
+# 2. token a spuštění
 node bin/amm.js token add telefon              # vytvoří token zařízení (zobrazen jen jednou)
 node bin/amm.js serve                          # spustí bránu (ručně, bez autostartu)
 curl -H "Authorization: Bearer <token>" http://127.0.0.1:8799/v1/snapshot
@@ -20,7 +26,7 @@ node scripts/measure.js                        # měření režie brány (spust�
 
 Datový adresář: `~/.ai-monitor-mobile/` (0700; `config.json`, `tokens.json` – jen SHA-256 hashe, `salt`, `projects-meta.json`, `last-good.json`). Volitelné proměnné: `AMM_DATA_DIR`, `AMM_PORT` (≥ 1024), `AMM_UPSTREAM` (jen loopback HTTP).
 
-`config.json` upravujte příkazy `config …`. Ručně přidané volby, např. `{"projectNames":"anonymous","idleMinutes":10,"ttlSeconds":{"usage":60}}` (`projectNames` je `"basename"` nebo `"anonymous"`), doplňte k existujícím klíčům. Neznámý klíč nebo vadná hodnota bránu zastaví. Bez `config.json` se brána s vydanými tokeny nespustí; režim jen s tokenem potvrdí `config clear-login`.
+`config.json` upravujte příkazy `config …`. Ručně přidané volby, např. `{"projectNames":"anonymous","idleMinutes":10,"ttlSeconds":{"usage":60}}` (`projectNames` je `"basename"` nebo `"anonymous"`), doplňte k existujícím klíčům. Neznámý klíč nebo vadná hodnota bránu zastaví. Bez `config.json` se brána nespustí. Kontrola probíhá při startu: pozdější poškození souboru běžící bránu nezastaví, drží si načtené nastavení. Přejmenovaný projekt se může posílat pod starým názvem, dokud je desktopový monitor nedostupný; skončí to restartem brány nebo návratem monitoru.
 
 Ztracený nebo vyzrazený token: `token revoke <id>` funguje i s vadnou konfigurací a běžící brána ho přestane přijímat do dvou sekund.
 

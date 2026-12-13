@@ -17,7 +17,7 @@ Android aplikace ── Tailscale (HTTPS, jen tailnet) ──> brána 127.0.0.1:
 
 - **Co opouští počítač:** limity, součty tokenů a času, stav procesů agentů, údaje o počítači (procesor, paměť, disk, baterie, doba běhu) a názvy projektů. Žádné konverzace, prompty, zdrojové kódy ani přihlašovací údaje. Názvy obsahující cestu se nahrazují; `"projectNames": "anonymous"` nahrazuje všechny včetně importovaných. Odpověď se skládá z povolených polí a ověřuje proti JSON schématu. Vlastní název projektu je volný text – nedávejte do něj tajné údaje. Přejmenování na počítači nesmaže kopii v telefonu do další úspěšné obnovy.
 - **Co brána čte:** API desktopu na loopbacku, `/proc` (jméno procesu, čas spuštění, pracovní adresář), soubor limitů Claude Code a časy logů, v záloze konec logů Codexu (jen limity).
-- **Přístup:** token pro každé zařízení (ukládá se jen SHA-256), volitelně povolený Tailscale účet a IP zařízení, omezení počtu dotazů a zámek po chybách. Poškozený `config.json` bránu zastaví, omezení tiše nevypne.
+- **Přístup:** token pro každé zařízení (ukládá se jen SHA-256), volitelně povolený Tailscale účet a IP zařízení, omezení počtu dotazů a zámek po chybách. Bez platného `config.json` se brána nespustí, poškozený soubor tak omezení tiše nevypne (už běžící proces drží, co načetl).
 - **Aplikace** ukládá token a poslední snímek šifrované klíčem z Android Keystore, nezálohuje je, nenásleduje přesměrování, bez zámku obrazovky se nespáruje a zamyká se otiskem nebo PINem.
 - **Hranice důvěry:** pro počítač, který používá jeden důvěryhodný člověk. Jiný místní proces se dostane na loopback a může podvrhnout hlavičky identity od Tailscale Serve; bránu tam chrání token a desktopový monitor v tomto režimu přihlášení nemá.
 - Bránu nikdy nevystavujte přes Tailscale Funnel ani veřejný port.
@@ -61,7 +61,7 @@ Až běží brána s nastavenými omezeními. Na Windows nejdřív zkontrolujte,
 
 ```powershell
 tailscale serve --bg --https=443 http://127.0.0.1:8799   # nikdy "funnel"
-tailscale serve --https=443 off                          # vypnutí jen tohoto pravidla
+tailscale serve --bg --https=443 off                          # vypnutí jen tohoto pravidla
 ```
 
 Nepoužívejte `tailscale serve reset`, smazalo by i ostatní nastavení Serve na počítači.
