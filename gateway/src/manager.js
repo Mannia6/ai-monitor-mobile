@@ -37,7 +37,9 @@ function createManager({ upstream, sections, schema, clock = Date.now, dataDir, 
       if (validate(schema, `#/$defs/${sec.def}`, saved.data).length) continue;
       // Projekty uložené za jiného pravidla pro jména se znovu nepředávají.
       if (name === "projects" && stored.namePolicy !== namePolicy) continue;
-      Object.assign(e, { data: saved.data, asOf: saved.asOf, restored: true });
+      // Totéž po přejmenování: jiná verze metadat = uložená jména už neplatí.
+      if (sec.version && saved.version !== sec.version()) continue;
+      Object.assign(e, { data: saved.data, asOf: saved.asOf, version: saved.version, restored: true });
     }
   }
   restore();
@@ -52,7 +54,7 @@ function createManager({ upstream, sections, schema, clock = Date.now, dataDir, 
     const hash = dataHash();
     const now = clock();
     if (hash === lastDataHash && now - lastWriteAt < PERSIST_REFRESH_MS) return;
-    const out = {}; for (const [n, e] of entries) if (e.data) out[n] = { data: e.data, asOf: e.asOf };
+    const out = {}; for (const [n, e] of entries) if (e.data) out[n] = { data: e.data, asOf: e.asOf, version: e.version };
     try { writeFileAtomic(file, JSON.stringify({ version: 1, namePolicy, savedAt: now, sections: out })); lastDataHash = hash; lastWriteAt = now; }
     catch (err) { log(`persist selhal: ${err.code || err.message}`); }
   }

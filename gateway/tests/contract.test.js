@@ -110,12 +110,6 @@ test("pracovní čas a projekty odpovídají fixture (součty bez ID/cest; vlast
   } finally { await s.stop(); }
 });
 
-test("schémata v gateway/ jsou shodná s dokumentací G1", () => {
-  for (const f of ["snapshot.v1.schema.json", "projects-meta.v1.schema.json"]) {
-    const a = fs.readFileSync(path.join(__dirname, "..", "schemas", f), "utf8");
-  }
-});
-
 test("vzorová odpověď prochází schématem, nepovolené pole/výčet/rozsah ne", () => {
   const ex = JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", "snapshot.example.json"), "utf8"));
   assert.deepEqual(validate(SNAPSHOT_SCHEMA, null, ex), []);

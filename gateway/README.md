@@ -18,6 +18,8 @@ node scripts/measure.js                        # měření režie brány (spust�
 
 Datový adresář: `~/.ai-monitor-mobile/` (0700; `config.json`, `tokens.json` – jen SHA-256 hashe, `salt`, `projects-meta.json`, `last-good.json`). Volitelné proměnné: `AMM_DATA_DIR`, `AMM_PORT` (≥ 1024), `AMM_UPSTREAM` (jen loopback HTTP).
 
-`config.json` (volitelné): `{"projectNames":"basename|anonymous","allowedLogins":["…"],"idleMinutes":10,"ttlSeconds":{"usage":60}}`.
+`config.json` upravujte příkazy `config …`. Ručně přidané volby, např. `{"projectNames":"anonymous","idleMinutes":10,"ttlSeconds":{"usage":60}}` (`projectNames` je `"basename"` nebo `"anonymous"`), doplňte k existujícím klíčům. Neznámý klíč nebo vadná hodnota bránu zastaví. Bez `config.json` se brána s vydanými tokeny nespustí; režim jen s tokenem potvrdí `config clear-login`.
+
+Ztracený nebo vyzrazený token: `token revoke <id>` funguje i s vadnou konfigurací a běžící brána ho přestane přijímat do dvou sekund.
 
 Brána **nikdy**: nepředává konverzace/prompty/zdrojové kódy/přihlašovací údaje/úplné cesty, nevolá jinou metodu než GET, nepřijímá příkazy, nenaslouchá mimo loopback, nezapíše nic mimo svůj datový adresář.

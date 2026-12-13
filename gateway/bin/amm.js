@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 "use strict";
 const fs = require("node:fs");
-const { loadConfig } = require("../src/config");
+const path = require("node:path");
+const { loadConfig, dataDirOf } = require("../src/config");
 const { addToken, revokeToken, rotateToken, loadTokens } = require("../src/auth");
 const { importProjects, setUnmappedName, loadMeta } = require("../src/projects-meta");
 const { setAllowedLogin, clearAllowedLogins, setAllowedDevices, clearAllowedDevices, describeConfig } = require("../src/settings");
@@ -11,7 +12,7 @@ const flag = (name) => rest.includes(name);
 const opt = (name) => { const i = rest.indexOf(name); return i >= 0 ? rest[i + 1] : undefined; };
 const usage = () => {
   console.log(`AI MONITOR Mobile – brána (read-only)
-  serve                                   spustí bránu na 127.0.0.1:${loadConfig().port}
+  serve                                   spustí bránu na 127.0.0.1:8799 (nebo port z config.json)
   token add <jméno> | list | revoke <id> | rotate <id>
   projects import <soubor> [--apply] [--merge|--replace] [--origin 127.0.0.1:8788]
   projects name <adresář> <název>         vlastní název nezařazeného adresáře (prázdný název = zrušit)
@@ -23,9 +24,14 @@ const usage = () => {
   autostart: windows/autostart.sh install | remove | start | stop | status`);
 };
 try {
-  const config = loadConfig();
+  // Výpis, odvolání a výměna tokenu musí jít i s vadným config.json.
+  const config = cmd === "token" && ["list", "revoke", "rotate"].includes(sub) ? { dataDir: dataDirOf() } : loadConfig();
   const { SNAPSHOT_SCHEMA, META_SCHEMA } = (() => { const { SNAPSHOT_SCHEMA, META_SCHEMA } = require("../src/server"); return { SNAPSHOT_SCHEMA, META_SCHEMA }; })();
   if (cmd === "serve") {
+    // Zmizelá konfigurace vedle platných tokenů by tiše vypnula omezení účtu a zařízení.
+    if (!fs.existsSync(path.join(config.dataDir, "config.json")) && loadTokens(config.dataDir).length) {
+      throw new Error("Chybí config.json, ale existují tokeny. Nastavte omezení (config allow-login / allow-device), nebo režim jen s tokenem potvrďte příkazem: config clear-login");
+    }
     const { createApp } = require("../src/server");
     const app = createApp({ config });
     const busy = (err) => {

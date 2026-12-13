@@ -15,7 +15,14 @@ class AppLock(private val clock: () -> Long) {
         if (!locked) leftAt = clock()
     }
 
-    fun returned() {
+    /** Při každém návratu do aplikace. Bez spárování není co chránit; bez zámku telefonu je vždy zamčeno. */
+    fun returned(paired: Boolean, deviceSecure: Boolean) {
+        if (!paired) return unlocked()
+        if (!deviceSecure) {
+            locked = true
+            leftAt = null
+            return
+        }
         val since = leftAt ?: return
         leftAt = null
         if (clock() - since >= LOCK_AFTER_MS) locked = true

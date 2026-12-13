@@ -70,17 +70,29 @@ class LogicTest {
         val lock = AppLock { time }
         assertTrue(lock.locked)
         lock.left()
-        lock.returned()
+        lock.returned(paired = true, deviceSecure = true)
         assertTrue("odchod ze zamcene aplikace ji neodemkne", lock.locked)
         lock.unlocked()
         lock.left()
         time += LOCK_AFTER_MS - 1
-        lock.returned()
+        lock.returned(paired = true, deviceSecure = true)
         assertTrue(!lock.locked)
         lock.left()
         time += LOCK_AFTER_MS
-        lock.returned()
+        lock.returned(paired = true, deviceSecure = true)
         assertTrue(lock.locked)
+    }
+
+    @Test fun `bez zamku telefonu se sparovana aplikace zamkne hned`() {
+        var time = 0L
+        val lock = AppLock { time }
+        lock.unlocked()
+        lock.left()
+        time += 60_000
+        lock.returned(paired = true, deviceSecure = false)
+        assertTrue(lock.locked)
+        lock.returned(paired = false, deviceSecure = false)
+        assertTrue(!lock.locked)
     }
 
     @Test fun `adresa jen https a token bez predpony`() {

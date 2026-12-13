@@ -7,8 +7,10 @@ const HOST = "127.0.0.1"; // pevně; brána nikdy nenaslouchá jinde
 const VERSION = "0.2.0-g2";
 const LOOPBACK = new Set(["127.0.0.1", "localhost", "::1", "[::1]"]);
 
+const dataDirOf = (env = process.env) => env.AMM_DATA_DIR || path.join(os.homedir(), ".ai-monitor-mobile");
+
 function loadConfig(env = process.env, overrides = {}) {
-  const dataDir = env.AMM_DATA_DIR || path.join(os.homedir(), ".ai-monitor-mobile");
+  const dataDir = dataDirOf(env);
   const file = readConfigFile(dataDir);
   const port = Number(env.AMM_PORT || file.port || 8799);
   if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error("Neplatný port");
@@ -35,4 +37,4 @@ function loadConfig(env = process.env, overrides = {}) {
   return cfg;
 }
 
-module.exports = { loadConfig, HOST, VERSION };
+module.exports = { loadConfig, dataDirOf, HOST, VERSION };

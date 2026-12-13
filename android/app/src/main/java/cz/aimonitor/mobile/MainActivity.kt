@@ -74,17 +74,20 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        model.lock.returned()
-        deviceSecure = keyguard.isDeviceSecure
-        // Před spárováním není co chránit. Spárovaná aplikace na telefonu bez zámku zůstává zamčená.
-        if (!model.monitor.state.value.paired) model.lock.unlocked()
-        locked = model.lock.locked
+        checkLock()
         askedSinceStart = false
     }
 
     override fun onResume() {
         super.onResume()
+        checkLock()
         if (locked && deviceSecure && !askedSinceStart) askUnlock()
+    }
+
+    private fun checkLock() {
+        deviceSecure = keyguard.isDeviceSecure
+        model.lock.returned(model.monitor.state.value.paired, deviceSecure)
+        locked = model.lock.locked
     }
 
     override fun onStop() {
