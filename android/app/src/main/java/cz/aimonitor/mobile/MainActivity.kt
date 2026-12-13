@@ -54,7 +54,7 @@ class MainActivity : ComponentActivity() {
                 state = state,
                 // Bez zámku obrazovky nelze uložený přehled ochránit, proto se ani nepáruje.
                 onPair = { address, token ->
-                    if (keyguard.isDeviceSecure) monitor.pair(address, token) else "Nejdřív v telefonu nastavte zámek obrazovky (PIN nebo otisk)."
+                    if (keyguard.isDeviceSecure) monitor.pair(address, token) else tr("Set up a screen lock (PIN or fingerprint) on your phone first.", "Nejdřív v telefonu nastavte zámek obrazovky (PIN nebo otisk).")
                 },
                 onUnpair = monitor::unpair,
                 onRefresh = monitor::refresh,
@@ -107,7 +107,7 @@ class MainActivity : ComponentActivity() {
         prompting = signal
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             BiometricPrompt.Builder(this)
-                .setTitle("Odemknout AI MONITOR")
+                .setTitle(tr("Unlock AI MONITOR", "Odemknout AI MONITOR"))
                 .setAllowedAuthenticators(Authenticators.BIOMETRIC_WEAK or Authenticators.DEVICE_CREDENTIAL)
                 .build()
                 .authenticate(
@@ -125,7 +125,7 @@ class MainActivity : ComponentActivity() {
                 )
         } else {
             @Suppress("DEPRECATION")
-            val intent = keyguard.createConfirmDeviceCredentialIntent("Odemknout AI MONITOR", null)
+            val intent = keyguard.createConfirmDeviceCredentialIntent(tr("Unlock AI MONITOR", "Odemknout AI MONITOR"), null)
             // Bez potvrzovacího dialogu systému zůstane zamčeno.
             if (intent != null) confirm.launch(intent) else prompting = null
         }

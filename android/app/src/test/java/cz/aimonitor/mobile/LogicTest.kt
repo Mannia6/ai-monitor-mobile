@@ -6,7 +6,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.After
+import org.junit.Before
 import org.junit.Test
+import java.util.Locale
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.time.ZoneId
@@ -25,6 +28,19 @@ class MemoryStore(var pairingValue: Pairing? = null, var cache: Cached? = null) 
 
 class LogicTest {
     private val now = 1_800_000_000_000L
+    private val original = Locale.getDefault()
+
+    @Before fun czech() = Locale.setDefault(Locale.forLanguageTag("cs-CZ"))
+    @After fun restore() = Locale.setDefault(original)
+
+    @Test fun `english is the default for other languages`() {
+        Locale.setDefault(Locale.GERMANY)
+        assertEquals("at most 69 % left", limitView(Window(30.4, now + 3_600_000, now - 60_000), now, PRAGUE).headline)
+        assertEquals("Not available", number(null))
+        assertEquals("1.5 M", number(1_500_000))
+        assertEquals("5 min ago", age(now - 300_000, now))
+        assertEquals(listOf("Overview", "Projects", "Usage", "System"), TABS)
+    }
 
     @Test fun `vzorek brany se precte cely`() {
         val s = Snapshot.parse(sample())

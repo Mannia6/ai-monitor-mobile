@@ -1,25 +1,27 @@
-# AI MONITOR Mobile – brána (gateway)
+# AI MONITOR Mobile – gateway
 
-Samostatná **read-only** brána mezi mobilním klientem a AI MONITOREM. Node ≥ 22, **bez externích závislostí**, nasloucháním **jen na `127.0.0.1:8799`**.
+**English** | [Čeština](README.cs.md)
+
+A separate **read-only** gateway between the mobile client and AI MONITOR. Node ≥ 22.15, **no external dependencies**, listens **only on `127.0.0.1:8799`**. Command-line messages are currently Czech.
 
 ```bash
-node bin/amm.js token add telefon              # vytvoří token zařízení (zobrazen jen jednou)
-node bin/amm.js serve                          # spustí bránu (ručně, bez autostartu)
+node bin/amm.js token add phone                # create a device token (shown only once)
+node bin/amm.js serve                          # start the gateway (manually, no autostart)
 curl -H "Authorization: Bearer <token>" http://127.0.0.1:8799/v1/snapshot
 
-node bin/amm.js projects import <export.json>            # dry-run (výchozí; jen z instance 127.0.0.1:8788)
-node bin/amm.js projects import <export.json> --apply    # zápis (záloha .bak, atomicky, 0600)
-node bin/amm.js projects name /cesta/ke/slozce "Vlastní název"
+node bin/amm.js projects import <export.json>            # dry run (default; only from instance 127.0.0.1:8788)
+node bin/amm.js projects import <export.json> --apply    # write (.bak backup, atomic, 0600)
+node bin/amm.js projects name /path/to/folder "Custom name"
 
-npm test                                       # testy, bez sítě mimo loopback
-node scripts/verify-against-monitor.js         # shoda statistik s živým AI MONITOREM (jen GET)
-node scripts/measure.js                        # měření režie brány (spustí vlastní proces brány)
+npm test                                       # tests, no network beyond loopback
+node scripts/verify-against-monitor.js         # statistics match a live AI MONITOR (GET only)
+node scripts/measure.js                        # gateway overhead (starts its own gateway process)
 ```
 
-Datový adresář: `~/.ai-monitor-mobile/` (0700; `config.json`, `tokens.json` – jen SHA-256 hashe, `salt`, `projects-meta.json`, `last-good.json`). Volitelné proměnné: `AMM_DATA_DIR`, `AMM_PORT` (≥ 1024), `AMM_UPSTREAM` (jen loopback HTTP).
+Data directory: `~/.ai-monitor-mobile/` (0700; `config.json`, `tokens.json` – SHA-256 hashes only, `salt`, `projects-meta.json`, `last-good.json`). Optional variables: `AMM_DATA_DIR`, `AMM_PORT` (≥ 1024), `AMM_UPSTREAM` (loopback HTTP only).
 
-`config.json` upravujte příkazy `config …`. Ručně přidané volby, např. `{"projectNames":"anonymous","idleMinutes":10,"ttlSeconds":{"usage":60}}` (`projectNames` je `"basename"` nebo `"anonymous"`), doplňte k existujícím klíčům. Neznámý klíč nebo vadná hodnota bránu zastaví. Bez `config.json` se brána s vydanými tokeny nespustí; režim jen s tokenem potvrdí `config clear-login`.
+Edit `config.json` with the `config …` commands. Options added by hand, e.g. `{"projectNames":"anonymous","idleMinutes":10,"ttlSeconds":{"usage":60}}` (`projectNames` is `"basename"` or `"anonymous"`), go next to the existing keys. An unknown key or a bad value stops the gateway. With tokens issued but no `config.json` the gateway does not start; confirm token-only mode with `config clear-login`.
 
-Ztracený nebo vyzrazený token: `token revoke <id>` funguje i s vadnou konfigurací a běžící brána ho přestane přijímat do dvou sekund.
+Lost or leaked token: `token revoke <id>` works even with a broken configuration, and a running gateway stops accepting it within two seconds.
 
-Brána **nikdy**: nepředává konverzace/prompty/zdrojové kódy/přihlašovací údaje/úplné cesty, nevolá jinou metodu než GET, nepřijímá příkazy, nenaslouchá mimo loopback, nezapíše nic mimo svůj datový adresář.
+The gateway **never** forwards conversations, prompts, source code, credentials or full paths, never calls anything but GET, accepts no commands, listens on nothing but loopback and writes nothing outside its data directory.

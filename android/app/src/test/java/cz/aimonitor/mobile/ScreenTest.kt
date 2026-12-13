@@ -15,6 +15,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import java.time.Instant
+import java.util.Locale
 
 /** Vykreslí každou obrazovku se vzorkem brány do build/screens pro vizuální kontrolu. */
 @RunWith(RobolectricTestRunner::class)
@@ -41,5 +42,12 @@ class ScreenTest {
         TABS.forEachIndexed { index, _ -> shot("${index + 1}-zalozka", state, index) }
         shot("5-nedostupne", state.copy(problem = "PC nedostupné"))
         shot("6-zamceno", state, locked = true)
+        val original = Locale.getDefault()
+        Locale.setDefault(Locale.forLanguageTag("cs-CZ"))
+        try {
+            shot("7-cesky", state)
+        } finally {
+            Locale.setDefault(original)
+        }
     }
 }

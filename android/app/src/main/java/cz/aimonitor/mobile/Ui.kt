@@ -79,7 +79,8 @@ private fun stateColor(state: String) = when (state) {
 
 private fun agentColor(source: String) = if (source == "codex") Blue else Orange
 
-val TABS = listOf("Přehled", "Projekty", "Spotřeba", "Systém")
+val TABS: List<String> get() = listOf(tr("Overview", "Přehled"), tr("Projects", "Projekty"), tr("Usage", "Spotřeba"), tr("System", "Systém"))
+private const val PROJECTS_TAB = 1
 
 @Composable
 fun App(
@@ -125,11 +126,11 @@ private fun LockScreen(deviceSecure: Boolean, onUnlock: () -> Unit, onUnpair: ()
     ) {
         Text("AI MONITOR", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         if (deviceSecure) {
-            Text("Aplikace je zamčená.")
-            Button(onClick = onUnlock) { Text("Odemknout") }
+            Text(tr("The app is locked.", "Aplikace je zamčená."))
+            Button(onClick = onUnlock) { Text(tr("Unlock", "Odemknout")) }
         } else {
-            Text("Telefon nemá zámek obrazovky. Nastavte PIN nebo otisk, nebo aplikaci odpárujte.")
-            OutlinedButton(onClick = onUnpair) { Text("Odpárovat a smazat data") }
+            Text(tr("The phone has no screen lock. Set up a PIN or fingerprint, or unpair the app.", "Telefon nemá zámek obrazovky. Nastavte PIN nebo otisk, nebo aplikaci odpárujte."))
+            OutlinedButton(onClick = onUnpair) { Text(tr("Unpair and delete data", "Odpárovat a smazat data")) }
         }
     }
 }
@@ -141,20 +142,20 @@ private fun PairScreen(knownAddress: String, onPair: (String, String) -> String?
     var token by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     Column(Modifier.verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Spárování s počítačem", style = MaterialTheme.typography.headlineSmall)
-        Text("Na telefonu musí být zapnutý Tailscale. Aplikace data jen čte.")
+        Text(tr("Pair with your computer", "Spárování s počítačem"), style = MaterialTheme.typography.headlineSmall)
+        Text(tr("Tailscale must be on. The app only reads data.", "Na telefonu musí být zapnutý Tailscale. Aplikace data jen čte."))
         OutlinedTextField(
             address, { address = it }, Modifier.fillMaxWidth(), singleLine = true,
-            label = { Text("Adresa brány") }, placeholder = { Text("https://pc.tailnet.ts.net") },
+            label = { Text(tr("Gateway address", "Adresa brány")) }, placeholder = { Text("https://pc.tailnet.ts.net") },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false),
         )
         OutlinedTextField(
             token, { token = it }, Modifier.fillMaxWidth(), singleLine = true,
-            label = { Text("Token zařízení") }, visualTransformation = PasswordVisualTransformation(),
+            label = { Text(tr("Device token", "Token zařízení")) }, visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
         )
         error?.let { Text(it, color = Red) }
-        Button(onClick = { error = onPair(address, token) }, Modifier.fillMaxWidth()) { Text("Spárovat") }
+        Button(onClick = { error = onPair(address, token) }, Modifier.fillMaxWidth()) { Text(tr("Pair", "Spárovat")) }
     }
 }
 
@@ -172,32 +173,32 @@ private fun Main(
     if (state.rejected) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(state.problem.orEmpty(), color = Red, style = MaterialTheme.typography.titleMedium)
-            Button(onClick = onUnpair) { Text("Spárovat znovu") }
+            Button(onClick = onUnpair) { Text(tr("Pair again", "Spárovat znovu")) }
         }
         return
     }
     DisposableEffect(tab) {
-        onSecure(TABS[tab] == "Projekty")
+        onSecure(tab == PROJECTS_TAB)
         onDispose { onSecure(false) }
     }
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text("AI MONITOR", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
             Text(
-                state.contactAt?.let { "Spojení ${clock(it, now)} · ${age(it, now)}" } ?: "Zatím bez spojení",
+                state.contactAt?.let { tr("Updated", "Spojení") + " ${clock(it, now)} · ${age(it, now)}" } ?: tr("Not connected yet", "Zatím bez spojení"),
                 style = MaterialTheme.typography.bodySmall,
             )
         }
-        TextButton(onClick = onRefresh, enabled = !state.loading) { Text(if (state.loading) "Načítám…" else "Obnovit") }
+        TextButton(onClick = onRefresh, enabled = !state.loading) { Text(if (state.loading) tr("Loading…", "Načítám…") else tr("Refresh", "Obnovit")) }
     }
-    state.problem?.let { Banner(if (state.snapshot == null) it else "$it · zobrazuji poslední známý stav") }
-    if (state.snapshot?.monitorReachable == false) Banner("AI MONITOR na počítači neběží.")
+    state.problem?.let { Banner(if (state.snapshot == null) it else "$it · " + tr("showing the last known state", "zobrazuji poslední známý stav")) }
+    if (state.snapshot?.monitorReachable == false) Banner(tr("AI MONITOR is not running on the computer.", "AI MONITOR na počítači neběží."))
     PrimaryTabRow(selectedTabIndex = tab) {
         TABS.forEachIndexed { index, title -> Tab(tab == index, { tab = index }, text = { Text(title, maxLines = 1) }) }
     }
     val snapshot = state.snapshot
     if (snapshot == null) {
-        Text(if (state.loading) "Načítám data…" else "Zatím žádná data.", Modifier.padding(20.dp))
+        Text(if (state.loading) tr("Loading data…", "Načítám data…") else tr("No data yet.", "Zatím žádná data."), Modifier.padding(20.dp))
         if (tab == 3) Page { PairingCard(state.address, onUnpair) }
         return
     }
@@ -268,40 +269,40 @@ private fun LimitRow(label: String, window: Window?, now: Long) {
 private fun Overview(s: Snapshot, now: Long) = Page {
     val limits = s.limits.data
     listOf("codex" to (limits?.codexFive to limits?.codexWeek), "claude" to (limits?.claudeFive to limits?.claudeWeek)).forEach { (source, pair) ->
-        Block("Limity ${agentName(source)}", sectionNote(s.limits, now)) {
-            LimitRow("5 hodin", pair.first, now)
-            LimitRow("Týden", pair.second, now)
+        Block(tr("${agentName(source)} limits", "Limity ${agentName(source)}"), sectionNote(s.limits, now)) {
+            LimitRow(tr("5 hours", "5 hodin"), pair.first, now)
+            LimitRow(tr("Week", "Týden"), pair.second, now)
         }
     }
-    Block("Agenti", sectionNote(s.agents, now)) {
+    Block(tr("Agents", "Agenti"), sectionNote(s.agents, now)) {
         s.agents.data?.forEach { agent ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Dot(stateColor(agent.state))
                 Text(agentName(agent.source), Modifier.weight(1f), color = agentColor(agent.source), fontWeight = FontWeight.SemiBold)
                 Text(stateLabel(agent.state))
             }
-            val counts = "pracuje ${agent.running} · čeká ${agent.waiting}"
-            val last = agent.lastActivityAt?.let { " · poslední aktivita ${age(it, now)}" }.orEmpty()
+            val counts = tr("working ${agent.running} · waiting ${agent.waiting}", "pracuje ${agent.running} · čeká ${agent.waiting}")
+            val last = agent.lastActivityAt?.let { " · " + tr("last activity", "poslední aktivita") + " ${age(it, now)}" }.orEmpty()
             Text(counts + last, color = Gray, style = MaterialTheme.typography.bodySmall)
         } ?: Text(NOT_AVAILABLE)
         s.activity.data?.let { a ->
             val speed = a.tokPerSec?.let { "${it.toInt()} tok/s" } ?: NOT_AVAILABLE
-            Line("Právě generuje / nástroje", "${a.generating} / ${a.tools}")
-            Line("Rychlost výstupu", speed)
+            Line(tr("Generating now / tools", "Právě generuje / nástroje"), "${a.generating} / ${a.tools}")
+            Line(tr("Output speed", "Rychlost výstupu"), speed)
         }
     }
-    Block("Dnes", sectionNote(s.usage, now)) {
+    Block(tr("Today", "Dnes"), sectionNote(s.usage, now)) {
         val today = s.usage.data?.today
-        Line("Tokeny", number(today?.tokens))
+        Line(tr("Tokens", "Tokeny"), number(today?.tokens))
         Line("Codex", number(today?.codex))
         Line("Claude", number(today?.claude))
-        Line("Odpracovaný čas", duration(s.work.data?.today?.ms))
+        Line(tr("Working time", "Odpracovaný čas"), duration(s.work.data?.today?.ms))
     }
     s.system.data?.let { host ->
-        Block("Počítač", sectionNote(s.system, now)) {
-            Line("Procesor", percent(host.cpuPercent))
-            Line("Volná paměť", gigabytes(host.ramFreeMb))
-            Line("Baterie", battery(host))
+        Block(tr("Computer", "Počítač"), sectionNote(s.system, now)) {
+            Line(tr("Processor", "Procesor"), percent(host.cpuPercent))
+            Line(tr("Free memory", "Volná paměť"), gigabytes(host.ramFreeMb))
+            Line(tr("Battery", "Baterie"), battery(host))
         }
     }
 }
@@ -319,8 +320,8 @@ private fun ProjectList(section: Section<Projects>, now: Long) {
         .sortedWith(compareByDescending<Project> { it.favorite }.thenByDescending { it.latestAt ?: 0 })
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
-            OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().padding(top = 8.dp), singleLine = true, label = { Text("Hledat projekt") })
-            val count = "${shown.size} z ${projects.total} projektů" + if (projects.truncated) " (přenesena jen část)" else ""
+            OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().padding(top = 8.dp), singleLine = true, label = { Text(tr("Search projects", "Hledat projekt")) })
+            val count = tr("${shown.size} of ${projects.total} projects", "${shown.size} z ${projects.total} projektů") + if (projects.truncated) tr(" (only part transferred)", " (přenesena jen část)") else ""
             val note = sectionNote(section, now)?.let { " · $it" }.orEmpty()
             Text(count + note, color = Gray, style = MaterialTheme.typography.bodySmall)
         }
@@ -337,7 +338,7 @@ private fun ProjectList(section: Section<Projects>, now: Long) {
                         Text(stateLabel(project.state) + status + " · ${age(project.latestAt, now)}", style = MaterialTheme.typography.bodySmall)
                     }
                     Text(
-                        "relace ${project.sessions} · pomocní ${project.subagents} · tokeny ${number(project.total)}",
+                        tr("sessions ${project.sessions} · subagents ${project.subagents} · tokens ${number(project.total)}", "relace ${project.sessions} · pomocní ${project.subagents} · tokeny ${number(project.total)}"),
                         color = Gray, style = MaterialTheme.typography.bodySmall,
                     )
                 }
@@ -349,15 +350,15 @@ private fun ProjectList(section: Section<Projects>, now: Long) {
 
 @Composable
 private fun PeriodBlock(title: String, period: Period, work: WorkPeriod?, note: String?) = Block(title, note) {
-    Line("Tokeny", number(period.tokens))
+    Line(tr("Tokens", "Tokeny"), number(period.tokens))
     Line("Codex", number(period.codex))
     Line("Claude", number(period.claude))
-    period.sessions?.let { Line("Relace", number(it)) }
-    period.prompts?.let { Line("Zadání", number(it)) }
-    Line("Odhad nákladů", usd(period.usd))
+    period.sessions?.let { Line(tr("Sessions", "Relace"), number(it)) }
+    period.prompts?.let { Line(tr("Prompts", "Zadání"), number(it)) }
+    Line(tr("Estimated cost", "Odhad nákladů"), usd(period.usd))
     if (work != null) {
-        Line("Odpracovaný čas", duration(work.ms))
-        Text("Codex ${duration(work.codexMs)} · Claude ${duration(work.claudeMs)} (souběh se v součtu počítá jednou)", color = Gray, style = MaterialTheme.typography.bodySmall)
+        Line(tr("Working time", "Odpracovaný čas"), duration(work.ms))
+        Text("Codex ${duration(work.codexMs)} · Claude ${duration(work.claudeMs)} " + tr("(overlap counted once in the total)", "(souběh se v součtu počítá jednou)"), color = Gray, style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -379,52 +380,52 @@ private fun Chart(days: List<Day>, format: (Long) -> String) {
 @Composable
 private fun UsagePage(s: Snapshot, now: Long) = Page {
     val usage = s.usage.data
-    if (usage == null) Block("Spotřeba") { Text(NOT_AVAILABLE) }
+    if (usage == null) Block(tr("Usage", "Spotřeba")) { Text(NOT_AVAILABLE) }
     else {
-        PeriodBlock("Dnes", usage.today, s.work.data?.today, sectionNote(s.usage, now))
-        PeriodBlock("Týden", usage.week, s.work.data?.week, sectionNote(s.usage, now))
-        PeriodBlock("Měsíc", usage.month, null, sectionNote(s.usage, now))
-        Block("Tokeny po dnech") { Chart(usage.daily) { number(it) } }
+        PeriodBlock(tr("Today", "Dnes"), usage.today, s.work.data?.today, sectionNote(s.usage, now))
+        PeriodBlock(tr("Week", "Týden"), usage.week, s.work.data?.week, sectionNote(s.usage, now))
+        PeriodBlock(tr("Month", "Měsíc"), usage.month, null, sectionNote(s.usage, now))
+        Block(tr("Tokens by day", "Tokeny po dnech")) { Chart(usage.daily) { number(it) } }
     }
-    s.work.data?.let { work -> Block("Čas po dnech", sectionNote(s.work, now)) { Chart(work.days) { duration(it) } } }
+    s.work.data?.let { work -> Block(tr("Time by day", "Čas po dnech"), sectionNote(s.work, now)) { Chart(work.days) { duration(it) } } }
 }
 
-private fun gigabytes(mb: Long?) = if (mb == null) NOT_AVAILABLE else "%.1f GB".format(mb / 1024.0)
+private fun gigabytes(mb: Long?) = if (mb == null) NOT_AVAILABLE else "%.1f GB".format(textLocale(), mb / 1024.0)
 
 private fun battery(host: Host): String {
     val level = host.batteryPercent ?: return NOT_AVAILABLE
-    return "${level.toInt()} %" + if (host.onAc == true) " · na síti" else ""
+    return "${level.toInt()} %" + if (host.onAc == true) tr(" · plugged in", " · na síti") else ""
 }
 
 @Composable
 private fun PairingCard(address: String, onUnpair: () -> Unit) {
     var confirm by remember { mutableStateOf(false) }
-    Block("Spárování") {
+    Block(tr("Pairing", "Spárování")) {
         Text(address, style = MaterialTheme.typography.bodySmall)
-        Text("Zámek aplikace: po spuštění a po 5 minutách mimo aplikaci", style = MaterialTheme.typography.bodySmall, color = Gray)
+        Text(tr("App lock: at start and after 5 minutes away", "Zámek aplikace: po spuštění a po 5 minutách mimo aplikaci"), style = MaterialTheme.typography.bodySmall, color = Gray)
         OutlinedButton(onClick = { if (confirm) onUnpair() else confirm = true }) {
-            Text(if (confirm) "Opravdu odpárovat a smazat data" else "Odpárovat")
+            Text(if (confirm) tr("Really unpair and delete data", "Opravdu odpárovat a smazat data") else tr("Unpair", "Odpárovat"))
         }
     }
 }
 
 @Composable
 private fun SystemPage(s: Snapshot, address: String, now: Long, onUnpair: () -> Unit) = Page {
-    Block("Počítač", sectionNote(s.system, now)) {
+    Block(tr("Computer", "Počítač"), sectionNote(s.system, now)) {
         val host = s.system.data
         if (host == null) Text(NOT_AVAILABLE)
         else {
-            Line("Procesor", percent(host.cpuPercent))
-            Line("Volná paměť", "${gigabytes(host.ramFreeMb)} z ${gigabytes(host.ramTotalMb)}")
-            Line("Volné místo", "${host.diskFreeGb ?: "?"} z ${host.diskTotalGb ?: "?"} GB")
-            Line("Baterie", battery(host))
-            Line("Doba běhu", duration(host.uptimeSeconds?.times(1000)))
+            Line(tr("Processor", "Procesor"), percent(host.cpuPercent))
+            Line(tr("Free memory", "Volná paměť"), "${gigabytes(host.ramFreeMb)} / ${gigabytes(host.ramTotalMb)}")
+            Line(tr("Free disk space", "Volné místo"), "${host.diskFreeGb ?: "?"} / ${host.diskTotalGb ?: "?"} GB")
+            Line(tr("Battery", "Baterie"), battery(host))
+            Line(tr("Uptime", "Doba běhu"), duration(host.uptimeSeconds?.times(1000)))
         }
     }
-    Block("Služby") {
-        Line("AI MONITOR", if (s.monitorReachable) "běží" else "neběží")
-        Line("Brána", s.gatewayVersion)
-        Line("Data vytvořena", s.generatedAt?.let { clock(it, now) } ?: NOT_AVAILABLE)
+    Block(tr("Services", "Služby")) {
+        Line("AI MONITOR", if (s.monitorReachable) tr("running", "běží") else tr("not running", "neběží"))
+        Line(tr("Gateway", "Brána"), s.gatewayVersion)
+        Line(tr("Data created", "Data vytvořena"), s.generatedAt?.let { clock(it, now) } ?: NOT_AVAILABLE)
     }
     PairingCard(address, onUnpair)
 }
@@ -432,5 +433,7 @@ private fun SystemPage(s: Snapshot, address: String, now: Long, onUnpair: () -> 
 /** „2026-12-13“ → „13. 12.“ */
 private fun shortDate(date: String): String {
     val parts = date.split("-")
-    return if (parts.size == 3) "${parts[2].trimStart('0')}. ${parts[1].trimStart('0')}." else date
+    if (parts.size != 3) return date
+    if (isCzech()) return "${parts[2].trimStart('0')}. ${parts[1].trimStart('0')}."
+    return runCatching { java.time.LocalDate.parse(date).format(java.time.format.DateTimeFormatter.ofPattern("d MMM", textLocale())) }.getOrDefault(date)
 }

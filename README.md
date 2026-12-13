@@ -1,6 +1,8 @@
 # AI MONITOR Mobile
 
-Read-only mobile dashboard for AI coding agents (Codex, Claude Code) running on your own PC: usage limits, agent state, tokens, working time, projects and machine health. Companion to the desktop AI MONITOR, a modified fork of [Session Observer](https://github.com/Ax-For/session-observer) by Ax-For, published by the same author as a separate repository (version 0.1.1 based on upstream commit `85e84134`). You need that fork: the original project has no `manage-dev.sh` and lacks some of the API the gateway reads. Developed with AI assistance (Claude, Codex). The UI is in Czech.
+**English** | [Čeština](README.cs.md)
+
+Read-only mobile dashboard for AI coding agents (Codex, Claude Code) running on your own PC: usage limits, agent state, tokens, working time, projects and machine health. Companion to the desktop AI MONITOR, a modified fork of [Session Observer](https://github.com/Ax-For/session-observer) by Ax-For, published by the same author as a separate repository (version 0.1.1 based on upstream commit `85e84134`). You need that fork: the original project has no `manage-dev.sh` and lacks some of the API the gateway reads. Developed with AI assistance (Claude, Codex). The Android app is in English and switches to Czech on a Czech phone; the desktop UI and the gateway command-line messages are currently Czech.
 
 ```
 Android app ── Tailscale (HTTPS, tailnet only) ──> gateway 127.0.0.1:8799 ──> AI MONITOR 127.0.0.1:8788
@@ -22,50 +24,50 @@ Android app ── Tailscale (HTTPS, tailnet only) ──> gateway 127.0.0.1:879
 
 This is a personal project without warranty.
 
-## Setup (česky)
+## Setup
 
-Ověřeno na: Windows + WSL2 (Ubuntu 26.04), Node.js 26, Java 21, Android SDK 37, Gradle 9.7.1, AGP 9.4.1, Kotlin 2.2.10, Tailscale, telefon Samsung.
+Verified on: Windows + WSL2 (Ubuntu 26.04), Node.js 26, Java 21, Android SDK 37, Gradle 9.7.1, AGP 9.4.1, Kotlin 2.2.10, Tailscale, a Samsung phone.
 
-### 1. Tailscale (instalace a přihlášení)
-1. Nainstalujte Tailscale na Windows i telefon, stejný účet.
-2. PC přejmenujte na neutrální název (po zapnutí HTTPS je vidět ve veřejných záznamech certifikátů).
-3. Zapněte MagicDNS, HTTPS Certificates a schvalování zařízení.
-4. Omezte telefon na port 443. **Nejdřív si uložte kopii současných pravidel.** Výchozí pravidlo „povolit vše“ je potřeba nahradit a tím se změní přístup i ostatním zařízením v tailnetu; ty doplňte vlastními pravidly. Návrat = obnovit uloženou kopii.
+### 1. Tailscale (install and sign in)
+1. Install Tailscale on Windows and on the phone, same account.
+2. Rename the PC to a neutral name (once HTTPS is enabled, the name appears in public certificate logs).
+3. Enable MagicDNS, HTTPS Certificates and device approval.
+4. Limit the phone to port 443. **Save a copy of your current access rules first.** The default "allow all" rule has to be replaced, which also changes access for other devices in your tailnet; add your own rules for those. To roll back, restore the saved copy.
 
 ```jsonc
-// Access controls. 100.x.y.z nahraďte adresami ze stránky Machines.
+// Access controls. Replace 100.x.y.z with the addresses from the Machines page.
 {
   "hosts": { "pc": "100.x.y.z", "phone": "100.x.y.z" },
   "grants": [{ "src": ["phone"], "dst": ["pc"], "ip": ["tcp:443"] }]
 }
 ```
 
-### 2. Nastavení brány, potom spuštění
-Příkazy se spouštějí ve složce `gateway/` (`cd gateway`, po dokončení `cd ..`). Brána nemá závislosti, `npm install` není potřeba.
+### 2. Configure the gateway, then start it
+Run the commands in `gateway/` (`cd gateway`, afterwards `cd ..`). The gateway has no dependencies, no `npm install` is needed.
 
 ```bash
-node bin/amm.js config allow-login --from-tailscale          # jen váš účet (po přihlášení Tailscale)
-node bin/amm.js config allow-device <IPv4 telefonu> <IPv6 telefonu>
-node bin/amm.js config show                                   # zkontrolujte identityCheck a allowedDevices
-node bin/amm.js token add phone                               # token se ukáže jen jednou
+node bin/amm.js config allow-login --from-tailscale          # your account only (after signing in to Tailscale)
+node bin/amm.js config allow-device <phone IPv4> <phone IPv6>
+node bin/amm.js config show                                   # check identityCheck and allowedDevices
+node bin/amm.js token add phone                               # the token is shown only once
 ```
 
-Potom spusťte **jednu** instanci: buď ručně `node bin/amm.js serve`, nebo s hlídáním a spouštěním po přihlášení do Windows `windows/autostart.sh install && windows/autostart.sh start`. Po každé změně nastavení bránu restartujte; nové a odvolané tokeny se načtou do dvou sekund.
+Then start **one** instance: either manually with `node bin/amm.js serve`, or supervised and started after Windows sign-in with `windows/autostart.sh install && windows/autostart.sh start`. Restart the gateway after every configuration change; new and revoked tokens are picked up within two seconds.
 
-Desktopový monitor musí běžet v bezpečném režimu na `127.0.0.1:8788` (`./manage-dev.sh start` v desktopovém repozitáři). Údaje o počítači se čtou přes `powershell.exe`, tedy jen ve WSL.
+The desktop monitor has to run in safe mode on `127.0.0.1:8788` (`./manage-dev.sh start` in the desktop repository). Machine data is read through `powershell.exe`, so only under WSL.
 
-### Zpřístupnění přes Tailscale Serve
-Až běží brána s nastavenými omezeními. Na Windows nejdřív zkontrolujte, že port 443 nic neobsluhuje (`tailscale serve status`), potom:
+### Expose it with Tailscale Serve
+Do this once the gateway runs with the restrictions in place. On Windows, first check that nothing serves port 443 (`tailscale serve status`), then:
 
 ```powershell
-tailscale serve --bg --https=443 http://127.0.0.1:8799   # nikdy "funnel"
-tailscale serve --https=443 off                          # vypnutí jen tohoto pravidla
+tailscale serve --bg --https=443 http://127.0.0.1:8799   # never "funnel"
+tailscale serve --https=443 off                          # turns off just this rule
 ```
 
-Nepoužívejte `tailscale serve reset`, smazalo by i ostatní nastavení Serve na počítači.
+Do not use `tailscale serve reset`; it would delete all other Serve settings on the computer.
 
-### 3. Telefon
-Telefon musí mít zámek obrazovky. Sestavte APK (níže), nainstalujte a zadejte `https://<pc>.<tailnet>.ts.net` a token. Token neposílejte e-mailem ani chatem.
+### 3. Phone
+The phone needs a screen lock. Build the APK (below), install it and enter `https://<pc>.<tailnet>.ts.net` and the token. Do not send the token by e-mail or chat.
 
 ## Build
 

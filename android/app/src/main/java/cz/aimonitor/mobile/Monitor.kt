@@ -48,8 +48,8 @@ class Monitor(
     }
 
     fun pair(address: String, token: String): String? {
-        val url = normalizeAddress(address) ?: return "Zadejte adresu začínající https://"
-        val secret = normalizeToken(token) ?: return "Token nevypadá správně"
+        val url = normalizeAddress(address) ?: return tr("Enter an address starting with https://", "Zadejte adresu začínající https://")
+        val secret = normalizeToken(token) ?: return tr("The token does not look right", "Token nevypadá správně")
         val value = Pairing(url, secret)
         store.clear()
         store.savePairing(value)
@@ -99,12 +99,12 @@ class Monitor(
             }
             is Reply.Rejected -> {
                 wait = null
-                val why = if (reply.code == 403) "Toto zařízení nebo účet brána nepovoluje." else "Token neplatí."
-                mutable.update { it.copy(rejected = true, problem = "Spárování neplatné. $why") }
+                val why = if (reply.code == 403) tr("The gateway does not allow this device or account.", "Toto zařízení nebo účet brána nepovoluje.") else tr("The token is not valid.", "Token neplatí.")
+                mutable.update { it.copy(rejected = true, problem = tr("Pairing is no longer valid. $why", "Spárování neplatné. $why")) }
             }
             is Reply.Limited -> {
                 wait = maxOf(REFRESH_MS, reply.retryAfterSeconds * 1000)
-                mutable.update { it.copy(problem = "Brána dočasně omezila dotazy.") }
+                mutable.update { it.copy(problem = tr("The gateway is temporarily limiting requests.", "Brána dočasně omezila dotazy.")) }
             }
             is Reply.Failed -> {
                 failures += 1
@@ -119,9 +119,9 @@ class Monitor(
     private fun accept(reply: Reply.Fresh, now: Long) {
         val snapshot = runCatching { Snapshot.parse(reply.body) }.getOrNull()
         when {
-            snapshot == null -> mutable.update { it.copy(problem = "Odpovědi brány nerozumím.") }
+            snapshot == null -> mutable.update { it.copy(problem = tr("Cannot read the gateway response.", "Odpovědi brány nerozumím.")) }
             snapshot.schema > Snapshot.SUPPORTED_SCHEMA ->
-                mutable.update { it.copy(problem = "Brána má novější formát dat. Aktualizujte aplikaci.") }
+                mutable.update { it.copy(problem = tr("The gateway uses a newer data format. Update the app.", "Brána má novější formát dat. Aktualizujte aplikaci.")) }
             else -> {
                 failures = 0
                 val value = Cached(reply.body, reply.etag, now)

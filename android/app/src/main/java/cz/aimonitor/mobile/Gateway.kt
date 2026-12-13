@@ -51,17 +51,17 @@ fun fetchSnapshot(address: String, token: String, etag: String?): Reply {
                     val read = input.read(buffer)
                     if (read < 0) break
                     out.write(buffer, 0, read)
-                    if (out.size() > MAX_BODY) throw IOException("Odpověď je příliš velká")
+                    if (out.size() > MAX_BODY) throw IOException(tr("The response is too large", "Odpověď je příliš velká"))
                 }
                 Reply.Fresh(out.toString("UTF-8"), connection.getHeaderField("ETag"))
             }
             304 -> Reply.Unchanged
             401, 403 -> Reply.Rejected(code)
             429 -> Reply.Limited(connection.getHeaderField("Retry-After")?.toLongOrNull() ?: 60)
-            else -> Reply.Failed("Brána odpověděla kódem $code")
+            else -> Reply.Failed(tr("The gateway answered with code $code", "Brána odpověděla kódem $code"))
         }
     } catch (error: IOException) {
-        Reply.Failed("PC nedostupné")
+        Reply.Failed(tr("PC unreachable", "PC nedostupné"))
     } finally {
         connection?.disconnect()
     }
