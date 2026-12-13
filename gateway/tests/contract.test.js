@@ -118,8 +118,8 @@ test("schémata v gateway/ jsou shodná s dokumentací G1", () => {
   }
 });
 
-test("příklad z dokumentace prochází schématem, nepovolené pole/výčet/rozsah ne", () => {
-  const ex = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "docs", "G1", "schemas", "examples", "snapshot.example.json"), "utf8"));
+test("vzorová odpověď prochází schématem, nepovolené pole/výčet/rozsah ne", () => {
+  const ex = JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", "snapshot.example.json"), "utf8"));
   assert.deepEqual(validate(SNAPSHOT_SCHEMA, null, ex), []);
   const bad1 = structuredClone(ex); bad1.sections.projects.data.items[0].firstUserMessage = "x";
   const bad2 = structuredClone(ex); bad2.sections.agents.data.bySource.codex.state = "runing";

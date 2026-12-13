@@ -1,0 +1,213 @@
+{
+  "schema": 1,
+  "generatedAt": "2026-12-11T22:51:03Z",
+  "gateway": {
+    "version": "0.0.0-g1",
+    "startedAt": "2026-12-11T20:10:00Z",
+    "monitor": {
+      "reachable": true,
+      "checkedAt": "2026-12-11T22:50:58Z",
+      "safeMode": true
+    }
+  },
+  "sections": {
+    "limits": {
+      "status": "ok",
+      "asOf": "2026-12-11T22:50:58Z",
+      "ttlSeconds": 30,
+      "data": {
+        "origin": "monitor",
+        "codex": {
+          "fiveHour": {
+            "usedPercent": 97,
+            "resetsAt": "2026-12-12T00:17:13Z",
+            "capturedAt": "2026-12-11T21:56:39Z"
+          },
+          "week": {
+            "usedPercent": 35,
+            "resetsAt": "2026-12-17T17:34:08Z",
+            "capturedAt": "2026-12-11T21:56:39Z"
+          }
+        },
+        "claude": {
+          "fiveHour": {
+            "usedPercent": 30,
+            "resetsAt": "2026-12-11T22:20:00Z",
+            "capturedAt": "2026-12-11T21:57:39Z"
+          },
+          "week": {
+            "usedPercent": 32,
+            "resetsAt": "2026-12-16T09:00:00Z",
+            "capturedAt": "2026-12-11T21:57:39Z"
+          }
+        }
+      }
+    },
+    "agents": {
+      "status": "ok",
+      "asOf": "2026-12-11T22:50:58Z",
+      "ttlSeconds": 15,
+      "data": {
+        "bySource": {
+          "codex": {
+            "state": "waiting",
+            "running": 0,
+            "waiting": 5,
+            "lastActivityAt": "2026-12-11T22:05:12Z",
+            "evidence": [
+              "process",
+              "monitor_latest"
+            ]
+          },
+          "claude": {
+            "state": "running",
+            "running": 1,
+            "waiting": 2,
+            "lastActivityAt": "2026-12-11T22:50:54Z",
+            "evidence": [
+              "process",
+              "live_speed"
+            ]
+          }
+        },
+        "processes": [
+          {
+            "source": "claude",
+            "state": "running",
+            "projectId": "dir:3fa1c2d4e5b60718",
+            "uptimeSeconds": 2891,
+            "lastActivityAt": "2026-12-11T22:50:54Z"
+          }
+        ]
+      }
+    },
+    "activity": {
+      "status": "ok",
+      "asOf": "2026-12-11T22:50:58Z",
+      "ttlSeconds": 15,
+      "data": {
+        "windowSeconds": 3,
+        "totalTokPerSec": 263.2,
+        "bySource": [
+          {
+            "source": "claude",
+            "generating": 1,
+            "tools": 0,
+            "tokPerSec": 263.2
+          },
+          {
+            "source": "codex",
+            "generating": 0,
+            "tools": 1,
+            "tokPerSec": 0
+          }
+        ]
+      }
+    },
+    "usage": {
+      "status": "ok",
+      "asOf": "2026-12-11T22:50:58Z",
+      "ttlSeconds": 120,
+      "data": {
+        "today": {
+          "tokens": {
+            "counted": 269089394,
+            "input": 2327015,
+            "cacheRead": 262842648,
+            "cacheCreation": 2880371,
+            "output": 1039360,
+            "reasoning": 142320
+          },
+          "sessions": 14,
+          "prompts": 114,
+          "toolCalls": 794,
+          "estimatedUsd": null
+        },
+        "week": {
+          "tokens": {
+            "counted": 1
+          },
+          "estimatedUsd": null
+        },
+        "daily": [
+          {
+            "date": "2026-12-11",
+            "tokens": 269089394,
+            "outputTokPerSec": 88.8
+          }
+        ],
+        "quality": {
+          "costCoveragePercent": 0,
+          "unknownModels": 13,
+          "partial": true
+        }
+      }
+    },
+    "work": {
+      "status": "ok",
+      "asOf": "2026-12-11T22:50:58Z",
+      "ttlSeconds": 300,
+      "data": {
+        "timezone": "Europe/Prague",
+        "idleMinutes": 10,
+        "today": {
+          "ms": 0
+        },
+        "week": {
+          "ms": 0
+        },
+        "days": [
+          {
+            "date": "2026-12-11",
+            "ms": 0
+          }
+        ]
+      }
+    },
+    "projects": {
+      "status": "ok",
+      "asOf": "2026-12-11T22:50:58Z",
+      "ttlSeconds": 60,
+      "data": {
+        "items": [
+          {
+            "id": "dir:3fa1c2d4e5b60718",
+            "name": "Nezařazený adresář #1",
+            "status": null,
+            "favorite": false,
+            "mapped": false,
+            "firstAt": null,
+            "latestAt": "2026-12-11T22:50:54Z",
+            "sessions": 12,
+            "subagents": 3,
+            "tokens": {
+              "total": null
+            },
+            "estimatedUsd": null,
+            "state": "running"
+          }
+        ],
+        "total": 1,
+        "truncated": false,
+        "metaImportedAt": null
+      }
+    },
+    "system": {
+      "status": "ok",
+      "asOf": "2026-12-11T22:50:58Z",
+      "ttlSeconds": 60,
+      "data": {
+        "host": {
+          "cpuPercent": 63,
+          "ramTotalMb": 16291,
+          "ramFreeMb": 4870,
+          "diskFreeGb": 168,
+          "diskTotalGb": 476,
+          "batteryPercent": 89,
+          "onAc": true,
+          "uptimeSeconds": 50904
+        }
+      }
+    }
+  }
+}
